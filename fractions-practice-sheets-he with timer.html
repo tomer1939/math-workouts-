@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגול חיבור שברים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one centered worksheet card on graph paper; one problem at a time, stacked fractions read left to right, the answer fraction is the last box on the right. */
+:root {
+  color-scheme: light;
+  --bg: #f3f6fb;
+  --grid: #dde5f2;
+  --sheet: #ffffff;
+  --ink: #1b2a4e;
+  --muted: #5d6b8a;
+  --line: #c9d4e8;
+  --accent: #2563eb;
+  --accent-ink: #ffffff;
+  --good: #1b7f4b;
+  --bad: #b3341f;
+  --font-display: "Rubik", "Arial Hebrew", Arial, system-ui, sans-serif;
+  --font-body: "Rubik", "Arial Hebrew", Arial, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101828; --grid: #1a2438; --sheet: #172036; --ink: #e8eefc; --muted: #9aa9c7;
+    --line: #2c3a58; --accent: #6ea0ff; --accent-ink: #0c1530;
+    --good: #6ddba0; --bad: #ff9a85;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.45;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--sheet);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 28px clamp(16px, 4vw, 36px) 32px;
+}
+h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 6vw, 2.5rem);
+  line-height: 1.15;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+.setnum { margin: 0 0 6px; font-size: 0.8rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sub { color: var(--muted); margin: 0 0 22px; }
+.setup-warn { margin: 0 0 14px; padding: 10px 12px; border: 2px solid var(--bad); border-radius: 10px; color: var(--bad); font-weight: 600; font-size: 0.95rem; }
+.namefield { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.namefield label { font-weight: 700; font-size: 1rem; color: var(--muted); }
+.namefield input {
+  flex: 1 1 200px; min-width: 0;
+  font: inherit; font-weight: 600; color: var(--ink); background: transparent;
+  border: 0; border-bottom: 2px solid var(--line); padding: 4px 2px; border-radius: 0;
+}
+.namefield input:focus-visible { outline: none; border-bottom-color: var(--accent); }
+
+.progress { display: grid; gap: 8px; margin-bottom: 8px; }
+.progress-text { font-family: var(--font-display); font-weight: 500; color: var(--muted); font-size: 1.05rem; }
+.bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.bar span { height: 8px; border-radius: 4px; background: var(--line); }
+.bar span.on { background: var(--accent); }
+
+.problem {
+  direction: ltr;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 18px clamp(6px, 2vw, 14px);
+  padding: 36px 0 30px;
+}
+.eq {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-flex; align-items: center;
+  gap: clamp(6px, 2vw, 14px);
+  font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(1.6rem, 7vw, 2.8rem);
+  font-variant-numeric: tabular-nums;
+}
+.frac { display: inline-flex; flex-direction: column; align-items: stretch; line-height: 1.05; }
+.frac span { min-width: 1.3em; padding: 0 0.3em; text-align: center; }
+.frac span:first-child { padding-bottom: 0.08em; border-bottom: 0.07em solid currentColor; }
+.frac span:last-child { padding-top: 0.08em; }
+.eq .op { color: var(--accent); }
+
+.answer { direction: ltr; display: flex; align-items: center; gap: clamp(6px, 2vw, 10px); }
+.afrac { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.afrac .line { width: 100%; height: 4px; border-radius: 2px; background: var(--ink); }
+.answer input {
+  direction: ltr;
+  width: clamp(3.4rem, 15vw, 4.6rem); min-width: 0;
+  font-family: var(--font-display); font-weight: 600; font-size: clamp(1.4rem, 5.5vw, 2rem);
+  font-variant-numeric: tabular-nums; text-align: center;
+  color: var(--ink); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 10px; padding: 6px 4px;
+}
+.answer input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.answer-hint { margin: -8px 0 0; text-align: center; color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+
+.done-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; margin: 8px 0 6px; }
+.actions { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+button {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.25rem;
+  border-radius: 12px; border: 2px solid var(--accent); padding: 12px 20px; cursor: pointer;
+}
+button.primary { background: var(--accent); color: var(--accent-ink); }
+button.secondary { background: transparent; color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: 0.45; cursor: default; }
+.note { margin: 0; min-height: 1.4em; font-weight: 600; color: var(--muted); font-size: 0.95rem; }
+.note.warn { color: var(--bad); }
+.note.good { color: var(--good); }
+@media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
+</style>
+</head>
+<body>
+
+<main class="sheet" dir="rtl" lang="he">
+  <p class="setnum" id="setNum"></p>
+  <h1>תרגול חיבור שברים</h1>
+
+  <section id="startView">
+    <p class="setup-warn" id="setupWarn" hidden></p>
+    <p class="sub">תרגיל אחד בכל פעם. כתבו את התשובה כשבר, מונה למעלה ומכנה למטה. אם בתשובה יש גם מספר שלם, כתבו אותו בתיבה השמאלית. צמצם את השבר אם אפשרי. לחצו על הבא כדי להמשיך.</p>
+    <div class="namefield">
+      <label for="student">שם</label>
+      <input id="student" type="text" autocomplete="off" placeholder="הקלידו את שמכם">
+    </div>
+    <div class="actions">
+      <button class="primary" id="start" type="button">התחלה</button>
+    </div>
+  </section>
+
+  <section id="quizView" hidden>
+    <div class="progress">
+      <span class="progress-text" id="progressText"></span>
+      <div class="bar" id="bar"></div>
+    </div>
+    <div class="problem">
+      <span class="eq" id="eq" dir="ltr"></span>
+      <div class="answer" dir="ltr">
+        <input id="ansWhole" type="text" inputmode="numeric" autocomplete="off" dir="ltr">
+        <div class="afrac">
+          <input id="ansNum" type="text" inputmode="numeric" autocomplete="off" dir="ltr">
+          <div class="line"></div>
+          <input id="ansDen" type="text" inputmode="numeric" autocomplete="off" dir="ltr">
+        </div>
+      </div>
+    </div>
+    <p class="answer-hint">אם בתשובה יש מספר שלם, כתבו אותו בתיבה השמאלית. אם אין, השאירו אותה ריקה. צמצם את השבר אם אפשרי.</p>
+    <div class="actions">
+      <button class="primary" id="next" type="button" disabled>הבא</button>
+    </div>
+  </section>
+
+  <section id="doneView" hidden>
+    <p class="done-title">סיימתם את כל 10 התרגילים</p>
+    <p class="sub">לחצו על שליחה כדי לשלוח את התשובות למורה.</p>
+    <p class="note" id="sendNote" role="status"></p>
+    <div class="actions">
+      <button class="primary" id="send" type="button">שליחה למורה</button>
+      <button class="primary" id="nextSet" type="button" hidden>לתרגול הבא</button>
+      <button class="secondary" id="again" type="button" hidden>תלמיד חדש</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// Paste the Web app URL from your Google Apps Script deployment between the quotes.
+// It starts with https://script.google.com/macros/s/ and ends with /exec
+var RECEIVER_URL = 'https://script.google.com/macros/s/AKfycbwYxccHTiae4-dp4MnCpm318_MDx05jvl4BQu6QhQZFZ8kVI7nI7iFv8HRoZJuM8Ec/exec';
+
+(function () {
+  var TOTAL = 10;
+
+  var startView = document.getElementById('startView');
+  var quizView = document.getElementById('quizView');
+  var doneView = document.getElementById('doneView');
+  var studentEl = document.getElementById('student');
+  var startBtn = document.getElementById('start');
+  var progressText = document.getElementById('progressText');
+  var barEl = document.getElementById('bar');
+  var eqEl = document.getElementById('eq');
+  var ansWhole = document.getElementById('ansWhole');
+  var ansNum = document.getElementById('ansNum');
+  var ansDen = document.getElementById('ansDen');
+  var nextBtn = document.getElementById('next');
+  var sendBtn = document.getElementById('send');
+  var nextSetBtn = document.getElementById('nextSet');
+  var againBtn = document.getElementById('again');
+  var sendNote = document.getElementById('sendNote');
+  var setNumEl = document.getElementById('setNum');
+  var setupWarn = document.getElementById('setupWarn');
+
+  var problems = [];
+  var answers = [];
+  var times = [];        // seconds spent on each problem, never shown to the student
+  var shownAt = 0;       // when the current problem appeared
+  var idx = 0;
+  var setNumber = 1;
+  var sending = false;
+  var sent = false;
+  var payload = null;
+
+  function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+  function pairKey(p) {
+    return [p.n1 + '/' + p.d1, p.n2 + '/' + p.d2].sort().join('+');
+  }
+
+  // Easier at the start (same denominators), then one denominator a multiple of the other,
+  // then unrelated denominators. No repeated pairs, and none from the set just finished.
+  function makeProblems(previous) {
+    var list = [], seen = {};
+    (previous || []).forEach(function (p) { seen[pairKey(p)] = true; });
+    for (var i = 0; i < TOTAL; i++) {
+      var level = i < 3 ? 0 : i < 7 ? 1 : 2;
+      var p, tries = 0;
+      do {
+        var d1, d2;
+        if (level === 0) {
+          d1 = d2 = rand(3, 10);
+        } else if (level === 1) {
+          var base = rand(2, 5), mult = rand(2, 3);
+          d1 = base; d2 = base * mult;
+          if (Math.random() < 0.5) { var t = d1; d1 = d2; d2 = t; }
+        } else {
+          do { d1 = rand(2, 9); d2 = rand(2, 9); }
+          while (d1 === d2 || d1 % d2 === 0 || d2 % d1 === 0);
+        }
+        p = { n1: rand(1, d1 - 1), d1: d1, n2: rand(1, d2 - 1), d2: d2 };
+        tries++;
+      } while (seen[pairKey(p)] && tries < 500);
+      seen[pairKey(p)] = true;
+      list.push(p);
+    }
+    return list;
+  }
+
+  function isConfigured() {
+    return /^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(RECEIVER_URL);
+  }
+
+  function showSetupWarning() {
+    if (isConfigured()) { setupWarn.hidden = true; return; }
+    setupWarn.hidden = false;
+    if (/docs\.google\.com\/spreadsheets/.test(RECEIVER_URL)) {
+      setupWarn.textContent = 'הוכנס קישור של גיליון Google. צריך להכניס את כתובת ה-Web app מ-Apps Script (מסתיימת ב-/exec).';
+    } else {
+      setupWarn.textContent = 'השליחה למורה עדיין לא הוגדרה. יש להכניס את כתובת ה-Web app בשורה RECEIVER_URL בקובץ.';
+    }
+  }
+
+  function updateSetNum() { setNumEl.textContent = 'תרגול ' + setNumber; }
+
+  function showView(name) {
+    startView.hidden = name !== 'start';
+    quizView.hidden = name !== 'quiz';
+    doneView.hidden = name !== 'done';
+  }
+
+  function buildBar() {
+    barEl.innerHTML = '';
+    for (var i = 0; i < TOTAL; i++) barEl.appendChild(document.createElement('span'));
+  }
+
+  function fracHtml(n, d) {
+    return '<span class="frac" dir="ltr"><span>' + n + '</span><span>' + d + '</span></span>';
+  }
+
+  // Ready when the fraction is complete (denominator above 0), or when only the whole-number box is filled.
+  function answerReady() {
+    var fraction = ansNum.value !== '' && ansDen.value !== '' && Number(ansDen.value) > 0;
+    var noFraction = ansNum.value === '' && ansDen.value === '';
+    return fraction || (noFraction && ansWhole.value !== '');
+  }
+
+  function renderProblem() {
+    var p = problems[idx];
+    eqEl.innerHTML = fracHtml(p.n1, p.d1) + '<span class="op">+</span>' + fracHtml(p.n2, p.d2) + '<span class="op">=</span>';
+    ansWhole.value = ''; ansNum.value = ''; ansDen.value = '';
+    ansWhole.setAttribute('aria-label', 'מספר שלם בתשובה, אפשר להשאיר ריק');
+    ansNum.setAttribute('aria-label', 'מונה התשובה, ' + p.n1 + ' חלקי ' + p.d1 + ' ועוד ' + p.n2 + ' חלקי ' + p.d2);
+    ansDen.setAttribute('aria-label', 'מכנה התשובה');
+    progressText.textContent = 'תרגיל ' + (idx + 1) + ' מתוך ' + TOTAL;
+    Array.prototype.forEach.call(barEl.children, function (seg, i) { seg.className = i <= idx ? 'on' : ''; });
+    nextBtn.textContent = idx === TOTAL - 1 ? 'סיום' : 'הבא';
+    nextBtn.disabled = true;
+    shownAt = performance.now();
+    ansNum.focus();
+  }
+
+  function startQuiz() {
+    problems = makeProblems(problems);
+    answers = [];
+    times = [];
+    idx = 0;
+    buildBar();
+    showView('quiz');
+    renderProblem();
+  }
+
+  function next() {
+    if (!answerReady()) return;
+    answers[idx] = { whole: ansWhole.value, num: ansNum.value, den: ansDen.value };
+    times[idx] = Math.min(3599, Math.round((performance.now() - shownAt) / 1000));
+    if (idx < TOTAL - 1) { idx++; renderProblem(); } else { finishQuiz(); }
+  }
+
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+
+  function setNote(text, kind) {
+    sendNote.textContent = text;
+    sendNote.className = 'note' + (kind ? ' ' + kind : '');
+  }
+
+  function finishQuiz() {
+    payload = {
+      id: newId(),
+      student: studentEl.value.trim(),
+      finishedAt: new Date().toLocaleString('he-IL'),
+      items: problems.map(function (p, i) {
+        return { n1: p.n1, d1: p.d1, n2: p.n2, d2: p.d2, whole: answers[i].whole, num: answers[i].num, den: answers[i].den, secs: times[i] };
+      })
+    };
+    sent = false; sending = false;
+    setNote('');
+    sendBtn.hidden = false; sendBtn.disabled = false;
+    sendBtn.textContent = 'שליחה למורה';
+    nextSetBtn.hidden = true;
+    againBtn.hidden = true;
+    showView('done');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function post(options) {
+    options.method = 'POST';
+    options.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+    options.body = JSON.stringify(payload);
+    return fetch(RECEIVER_URL, options);
+  }
+
+  function markSent(message) {
+    sent = true;
+    setNote(message, 'good');
+    sendBtn.hidden = true;
+    nextSetBtn.hidden = false;
+    againBtn.hidden = false;
+  }
+
+  // The receiver ignores a repeat of the same submission id, so sending again is safe.
+  async function send() {
+    if (sending || sent || !payload) return;
+    if (!isConfigured()) {
+      setNote('השליחה לא הוגדרה בעותק הזה של הדף. הראו את המסך הזה למורה.', 'warn');
+      return;
+    }
+    sending = true;
+    sendBtn.disabled = true;
+    setNote('התשובות נשלחות למורה...');
+    try {
+      var res = await post({});
+      var data = await res.json();
+      if (data && data.ok) {
+        markSent('התשובות נשלחו למורה. תודה!');
+      } else {
+        setNote('לא ניתן היה לשמור את התשובות. לחצו שוב על שליחה, או הראו את המסך הזה למורה.', 'warn');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'שליחה מחדש';
+      }
+    } catch (err) {
+      // The reply could not be read, so the browser can't tell if it arrived. Send once more without waiting for a reply.
+      try {
+        await post({ mode: 'no-cors' });
+        markSent('התשובות נשלחו. המחשב הזה לא הצליח לאשר שהן התקבלו, אז ספרו למורה אם הן חסרות.');
+      } catch (err2) {
+        setNote('אין חיבור לאינטרנט. התחברו ולחצו שוב על שליחה.', 'warn');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'שליחה מחדש';
+      }
+    }
+    sending = false;
+  }
+
+  function newStudent() {
+    studentEl.value = '';
+    problems = []; answers = []; times = []; idx = 0; payload = null;
+    setNumber = 1; updateSetNum();
+    showView('start');
+    studentEl.focus();
+  }
+
+  function onAnswerInput(el, maxLength) {
+    el.value = el.value.replace(/[^0-9]/g, '').slice(0, maxLength);
+    nextBtn.disabled = !answerReady();
+  }
+  ansWhole.addEventListener('input', function () { onAnswerInput(ansWhole, 2); });
+  ansNum.addEventListener('input', function () { onAnswerInput(ansNum, 3); });
+  ansDen.addEventListener('input', function () { onAnswerInput(ansDen, 3); });
+  // Enter moves left to right through the boxes and submits from the last one.
+  // A whole-number-only answer can be submitted by pressing Enter on the empty numerator.
+  ansWhole.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ansNum.focus(); } });
+  ansNum.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (ansNum.value === '' && answerReady()) next(); else ansDen.focus();
+  });
+  ansDen.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (answerReady()) next(); else if (ansNum.value === '') ansNum.focus();
+  });
+  studentEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); startQuiz(); } });
+  startBtn.addEventListener('click', startQuiz);
+  nextBtn.addEventListener('click', next);
+  sendBtn.addEventListener('click', send);
+  againBtn.addEventListener('click', newStudent);
+  nextSetBtn.addEventListener('click', function () { setNumber++; updateSetNum(); startQuiz(); });
+
+  updateSetNum();
+  showSetupWarning();
+  showView('start');
+})();
+</script>
+</body>
+</html>

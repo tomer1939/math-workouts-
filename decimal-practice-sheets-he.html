@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שברים לעשרוניים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one centered worksheet card on graph paper; a single problem at a time, equation on the left and the answer box on the right. */
+:root {
+  --bg: #f3f6fb;
+  --grid: #dde5f2;
+  --sheet: #ffffff;
+  --ink: #1b2a4e;
+  --muted: #5d6b8a;
+  --line: #c9d4e8;
+  --accent: #2563eb;
+  --accent-ink: #ffffff;
+  --good: #1b7f4b;
+  --bad: #b3341f;
+  --font-display: "Rubik", "Arial Hebrew", Arial, system-ui, sans-serif;
+  --font-body: "Rubik", "Arial Hebrew", Arial, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101828; --grid: #1a2438; --sheet: #172036; --ink: #e8eefc; --muted: #9aa9c7;
+    --line: #2c3a58; --accent: #6ea0ff; --accent-ink: #0c1530;
+    --good: #6ddba0; --bad: #ff9a85;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.45;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--sheet);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 28px clamp(16px, 4vw, 36px) 32px;
+}
+h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 6vw, 2.5rem);
+  line-height: 1.15;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+.setnum { margin: 0 0 6px; font-size: 0.8rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sub { color: var(--muted); margin: 0 0 22px; }
+.namefield { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.namefield label { font-weight: 700; font-size: 1rem; color: var(--muted); }
+.namefield input {
+  flex: 1 1 200px; min-width: 0;
+  font: inherit; font-weight: 600; color: var(--ink); background: transparent;
+  border: 0; border-bottom: 2px solid var(--line); padding: 4px 2px; border-radius: 0;
+}
+.namefield input:focus-visible { outline: none; border-bottom-color: var(--accent); }
+
+.progress { display: grid; gap: 8px; margin-bottom: 8px; }
+.progress-text { font-family: var(--font-display); font-weight: 500; color: var(--muted); font-size: 1.05rem; }
+.bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.bar span { height: 8px; border-radius: 4px; background: var(--line); }
+.bar span.on { background: var(--accent); }
+
+.problem {
+  direction: ltr;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 14px;
+  padding: 36px 0 28px;
+}
+.eq {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-flex; align-items: center;
+  gap: clamp(8px, 2.5vw, 16px);
+  font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(1.8rem, 8vw, 3rem);
+  font-variant-numeric: tabular-nums;
+}
+.frac { display: inline-flex; flex-direction: column; align-items: stretch; line-height: 1.05; }
+.frac span { min-width: 1.3em; padding: 0 0.3em; text-align: center; }
+.frac span:first-child { padding-bottom: 0.08em; border-bottom: 0.07em solid currentColor; }
+.frac span:last-child { padding-top: 0.08em; }
+.eq .op { color: var(--accent); }
+.answer-hint { margin: -6px 0 0; text-align: center; color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+.ans {
+  direction: ltr;
+  width: 8rem; min-width: 0;
+  font-family: var(--font-display); font-weight: 600; font-size: clamp(1.6rem, 6vw, 2.2rem);
+  font-variant-numeric: tabular-nums; text-align: center;
+  color: var(--ink); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 12px; padding: 8px 8px;
+}
+.ans:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+
+.done-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; margin: 8px 0 6px; }
+.actions { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+button {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.25rem;
+  border-radius: 12px; border: 2px solid var(--accent); padding: 12px 20px; cursor: pointer;
+}
+button.primary { background: var(--accent); color: var(--accent-ink); }
+button.secondary { background: transparent; color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: 0.45; cursor: default; }
+.note { margin: 0; min-height: 1.4em; font-weight: 600; color: var(--muted); font-size: 0.95rem; }
+.note.warn { color: var(--bad); }
+.note.good { color: var(--good); }
+.setup-warn { margin: 0 0 14px; padding: 10px 12px; border: 2px solid var(--bad); border-radius: 10px; color: var(--bad); font-weight: 600; font-size: 0.95rem; }
+.fallback textarea {
+  width: 100%; min-height: 12rem; font: 600 0.9rem/1.5 ui-monospace, Menlo, Consolas, monospace;
+  color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 10px;
+}
+@media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
+</style>
+</head>
+<body>
+<main class="sheet" dir="rtl" lang="he">
+  <p class="setnum" id="setNum"></p>
+  <h1>המרת שברים לעשרוניים</h1>
+
+  <section id="startView">
+    <p class="setup-warn" id="setupWarn" hidden></p>
+    <p class="sub">תרגיל אחד בכל פעם. כתבו את השבר כמספר עשרוני, למשל 0.75, ולחצו על הבא.</p>
+    <div class="namefield">
+      <label for="student">שם</label>
+      <input id="student" type="text" autocomplete="off" placeholder="הקלידו את שמכם">
+    </div>
+    <div class="actions">
+      <button class="primary" id="start" type="button">התחלה</button>
+    </div>
+  </section>
+
+  <section id="quizView" hidden>
+    <div class="progress">
+      <span class="progress-text" id="progressText"></span>
+      <div class="bar" id="bar"></div>
+    </div>
+    <div class="problem">
+      <span class="eq" id="eq" dir="ltr"></span>
+      <input class="ans" id="answer" type="text" inputmode="decimal" autocomplete="off" dir="ltr">
+    </div>
+    <p class="answer-hint">כתבו מספר עשרוני עם נקודה, למשל 0.75</p>
+    <div class="actions">
+      <button class="primary" id="next" type="button" disabled>הבא</button>
+    </div>
+  </section>
+
+  <section id="doneView" hidden>
+    <p class="done-title">סיימתם את כל 10 התרגילים</p>
+    <p class="sub">לחצו על שליחה כדי לשלוח את התשובות למורה.</p>
+    <p class="note" id="sendNote" role="status"></p>
+    <div class="actions">
+      <button class="primary" id="send" type="button">שליחה למורה</button>
+      <button class="primary" id="nextSet" type="button" hidden>לתרגול הבא</button>
+      <button class="secondary" id="again" type="button" hidden>תלמיד חדש</button>
+    </div>
+  </section>
+</main>
+<script>
+// Paste the Web app URL from your Google Apps Script deployment between the quotes.
+// It starts with https://script.google.com/macros/s/ and ends with /exec
+var RECEIVER_URL = 'https://script.google.com/macros/s/AKfycbwYxccHTiae4-dp4MnCpm318_MDx05jvl4BQu6QhQZFZ8kVI7nI7iFv8HRoZJuM8Ec/exec';
+
+(function () {
+  var TOTAL = 10;
+
+  var startView = document.getElementById('startView');
+  var quizView = document.getElementById('quizView');
+  var doneView = document.getElementById('doneView');
+  var studentEl = document.getElementById('student');
+  var startBtn = document.getElementById('start');
+  var progressText = document.getElementById('progressText');
+  var barEl = document.getElementById('bar');
+  var eqEl = document.getElementById('eq');
+  var answerEl = document.getElementById('answer');
+  var nextBtn = document.getElementById('next');
+  var sendBtn = document.getElementById('send');
+  var nextSetBtn = document.getElementById('nextSet');
+  var againBtn = document.getElementById('again');
+  var sendNote = document.getElementById('sendNote');
+  var setNumEl = document.getElementById('setNum');
+  var setupWarn = document.getElementById('setupWarn');
+
+  var problems = [];
+  var answers = [];
+  var times = [];        // seconds spent on each problem, never shown to the student
+  var shownAt = 0;       // when the current problem appeared
+  var idx = 0;
+  var setNumber = 1;
+  var sending = false;
+  var sent = false;
+  var payload = null;
+
+  function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+  // Each problem is a stacked fraction to write as a decimal. Every answer ends after at most 3 decimal digits.
+  // 1-3: halves, quarters, fifths and tenths (less than 1), like 3/4 = 0.75
+  // 4-7: eighths, twentieths, twenty-fifths and fiftieths (less than 1), like 3/8 = 0.375
+  // 8-10: fractions more than 1 that are not whole numbers, like 9/4 = 2.25
+  // No two problems in a set have the same value (1/2 and 2/4 count as the same),
+  // and none repeats a value from the set just finished.
+  var EASY_D = [2, 4, 5, 10];
+  var MID_D = [8, 20, 25, 50];
+  var HARD_D = [2, 4, 5, 8, 10, 20, 25];
+
+  function pick(list) { return list[rand(0, list.length - 1)]; }
+  function pairKey(q) { return String(q.n / q.d); }
+
+  function makeProblems(previous) {
+    var seen = {}, list = [];
+    (previous || []).forEach(function (q) { seen[pairKey(q)] = true; });
+    for (var i = 0; i < TOTAL; i++) {
+      var q, d, tries = 0;
+      do {
+        if (i < 3) { d = pick(EASY_D); q = { n: rand(1, d - 1), d: d }; }
+        else if (i < 7) { d = pick(MID_D); q = { n: rand(1, d - 1), d: d }; }
+        else { d = pick(HARD_D); do { q = { n: rand(d + 1, 3 * d - 1), d: d }; } while (q.n % d === 0); }
+        tries++;
+      } while (seen[pairKey(q)] && tries < 500);
+      seen[pairKey(q)] = true;
+      list.push(q);
+    }
+    return list;
+  }
+
+  // A complete number: digits, optionally a point and one to three more digits.
+  function answerReady() { return /^\d{1,3}(\.\d{1,3})?$/.test(answerEl.value); }
+
+  function isConfigured() {
+    return /^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(RECEIVER_URL);
+  }
+
+  function showSetupWarning() {
+    if (isConfigured()) { setupWarn.hidden = true; return; }
+    setupWarn.hidden = false;
+    if (/docs\.google\.com\/spreadsheets/.test(RECEIVER_URL)) {
+      setupWarn.textContent = 'הוכנס קישור של גיליון Google. צריך להכניס את כתובת ה-Web app מ-Apps Script (מסתיימת ב-/exec).';
+    } else {
+      setupWarn.textContent = 'השליחה למורה עדיין לא הוגדרה. יש להכניס את כתובת ה-Web app בשורה RECEIVER_URL בקובץ.';
+    }
+  }
+
+  function updateSetNum() { setNumEl.textContent = 'תרגול ' + setNumber; }
+
+  function showView(name) {
+    startView.hidden = name !== 'start';
+    quizView.hidden = name !== 'quiz';
+    doneView.hidden = name !== 'done';
+  }
+
+  function buildBar() {
+    barEl.innerHTML = '';
+    for (var i = 0; i < TOTAL; i++) barEl.appendChild(document.createElement('span'));
+  }
+
+  function renderProblem() {
+    var p = problems[idx];
+    eqEl.innerHTML = '<span class="frac" dir="ltr"><span>' + p.n + '</span><span>' + p.d + '</span></span><span class="op">=</span>';
+    answerEl.value = '';
+    answerEl.setAttribute('aria-label', 'כתבו כמספר עשרוני את השבר ' + p.n + ' חלקי ' + p.d);
+    progressText.textContent = 'תרגיל ' + (idx + 1) + ' מתוך ' + TOTAL;
+    Array.prototype.forEach.call(barEl.children, function (seg, i) { seg.className = i <= idx ? 'on' : ''; });
+    nextBtn.textContent = idx === TOTAL - 1 ? 'סיום' : 'הבא';
+    nextBtn.disabled = true;
+    shownAt = performance.now();
+    answerEl.focus();
+  }
+
+  function startQuiz() {
+    problems = makeProblems(problems);
+    answers = [];
+    times = [];
+    idx = 0;
+    buildBar();
+    showView('quiz');
+    renderProblem();
+  }
+
+  function next() {
+    if (!answerReady()) return;
+    answers[idx] = answerEl.value;
+    times[idx] = Math.min(3599, Math.round((performance.now() - shownAt) / 1000));
+    if (idx < TOTAL - 1) { idx++; renderProblem(); } else { finishQuiz(); }
+  }
+
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+
+  function setNote(text, kind) {
+    sendNote.textContent = text;
+    sendNote.className = 'note' + (kind ? ' ' + kind : '');
+  }
+
+  function finishQuiz() {
+    payload = {
+      id: newId(),
+      student: studentEl.value.trim(),
+      finishedAt: new Date().toLocaleString('he-IL'),
+      items: problems.map(function (p, i) { return { n: p.n, d: p.d, op: '/', answer: answers[i], secs: times[i] }; })
+    };
+    sent = false; sending = false;
+    setNote('');
+    sendBtn.hidden = false; sendBtn.disabled = false;
+    sendBtn.textContent = 'שליחה למורה';
+    nextSetBtn.hidden = true;
+    againBtn.hidden = true;
+    showView('done');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function post(options) {
+    options.method = 'POST';
+    options.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+    options.body = JSON.stringify(payload);
+    return fetch(RECEIVER_URL, options);
+  }
+
+  function markSent(message) {
+    sent = true;
+    setNote(message, 'good');
+    sendBtn.hidden = true;
+    nextSetBtn.hidden = false;
+    againBtn.hidden = false;
+  }
+
+  // The receiver ignores a repeat of the same submission id, so sending again is safe.
+  async function send() {
+    if (sending || sent || !payload) return;
+    if (!isConfigured()) {
+      setNote('השליחה לא הוגדרה בעותק הזה של הדף. הראו את המסך הזה למורה.', 'warn');
+      return;
+    }
+    sending = true;
+    sendBtn.disabled = true;
+    setNote('התשובות נשלחות למורה...');
+    try {
+      var res = await post({});
+      var data = await res.json();
+      if (data && data.ok) {
+        markSent('התשובות נשלחו למורה. תודה!');
+      } else {
+        setNote('לא ניתן היה לשמור את התשובות. לחצו שוב על שליחה, או הראו את המסך הזה למורה.', 'warn');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'שליחה מחדש';
+      }
+    } catch (err) {
+      // The reply could not be read, so the browser can't tell if it arrived. Send once more without waiting for a reply.
+      try {
+        await post({ mode: 'no-cors' });
+        markSent('התשובות נשלחו. המחשב הזה לא הצליח לאשר שהן התקבלו, אז ספרו למורה אם הן חסרות.');
+      } catch (err2) {
+        setNote('אין חיבור לאינטרנט. התחברו ולחצו שוב על שליחה.', 'warn');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'שליחה מחדש';
+      }
+    }
+    sending = false;
+  }
+
+  function newStudent() {
+    studentEl.value = '';
+    problems = []; answers = []; times = []; idx = 0; payload = null;
+    setNumber = 1; updateSetNum();
+    showView('start');
+    studentEl.focus();
+  }
+
+  answerEl.addEventListener('input', function () {
+    // Digits and one decimal point (a comma is turned into a point), at most three digits after it.
+    // ".5" becomes "0.5".
+    var v = answerEl.value.replace(/,/g, '.').replace(/[^0-9.]/g, '');
+    if (v.charAt(0) === '.') v = '0' + v;
+    var dot = v.indexOf('.');
+    if (dot !== -1) v = v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, '').slice(0, 3);
+    answerEl.value = v.slice(0, 8);
+    nextBtn.disabled = !answerReady();
+  });
+  answerEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); next(); } });
+  studentEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); startQuiz(); } });
+  startBtn.addEventListener('click', startQuiz);
+  nextBtn.addEventListener('click', next);
+  sendBtn.addEventListener('click', send);
+  againBtn.addEventListener('click', newStudent);
+  nextSetBtn.addEventListener('click', function () { setNumber++; updateSetNum(); startQuiz(); });
+
+  updateSetNum();
+  showSetupWarning();
+  showView('start');
+})();
+</script>
+</body>
+</html>
