@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חיבור שברים</title>
+<style>
+:root{--ink:#2b1b4d;--pink:#d6246e;--blue:#1769d1;--green:#14804a;--sun:#ffd23f;--paper:#fffdf5;--line:#d9cff0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--sun);
+ font:18px/1.55 "Arial Rounded MT Bold","Nunito","Trebuchet MS",Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.1;margin:0}
+h2{font-size:1.3rem;margin:0 0 8px}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--ink);border-radius:14px;padding:8px 16px;background:#fff;min-height:46px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.modes button[aria-pressed=true]{background:var(--ink);color:#fff}
+.funny{display:inline-flex;align-items:center;gap:10px;margin:-6px 0 16px;min-height:40px;font-weight:bold;cursor:pointer}
+.funny input{width:26px;height:26px;margin:0;accent-color:var(--pink);cursor:pointer}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:24px;padding:20px}
+.session{display:table;margin:0 auto 14px;padding:4px 20px;border-radius:99px;background:var(--ink);color:#fff;font-size:1.2rem;font-weight:bold}
+.status{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:6px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.dots .ok{background:var(--green)}.dots .no{background:#ff9f43}
+.problem{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;font-size:2.6rem;margin:26px 0 18px}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.15;margin:0 3px;font-weight:bold}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 5px}
+.fr>span:last-child{padding:0 5px}
+.mx{display:inline-flex;align-items:center;vertical-align:middle;font-weight:bold}
+.pink{color:var(--pink)}.blue{color:var(--blue)}.green{color:var(--green)}
+.ans{display:flex;align-items:center;gap:10px}
+.ans div{display:flex;flex-direction:column;gap:6px}
+.ans hr{width:100%;border:0;border-top:4px solid var(--ink);margin:0}
+input{font:inherit;font-size:1.7rem;text-align:center;width:76px;height:58px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
+input.whole{border-style:dashed}
+.tip{text-align:center;margin:0 0 16px;font-size:1rem}
+.go{display:block;margin:0 auto;background:var(--green);color:#fff;font-size:1.25rem;padding:10px 34px}
+.after{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}.after .go{margin:0}
+.fb{margin-top:20px;border-radius:18px;padding:16px;border:3px solid}
+.fb p{margin:0 0 8px}.fb p:last-child{margin:0}
+.fb.good{background:#dcf8e6;border-color:var(--green)}
+.fb.hint{background:#fff1c2;border-color:#b87900}
+.fb.bad{background:#ffe9d6;border-color:#d9630b}
+.steps{margin-top:18px}
+.step{border-top:3px dotted var(--line);padding:14px 0}
+.step h3{margin:0 0 4px;font-size:1.08rem}
+.step p{margin:0 0 6px}
+.math{direction:ltr;text-align:center;font-size:1.35rem;margin:10px 0;overflow-wrap:anywhere}
+.bars{direction:ltr;display:grid;gap:8px;margin:10px 0}
+.bar{display:flex;height:32px;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+.bar i{flex:1;border-right:2px solid var(--ink)}.bar i:last-child{border:0}
+.bar .p{background:var(--pink)}.bar .b{background:var(--blue)}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.94)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.flash{animation-name:fade}}
+.name{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:18px 0 14px}
+.name input{width:min(100%,260px);height:50px;font-size:1.15rem;padding:0 12px;text-align:start}
+.end .after{margin-top:0}.again{background:#fff;color:var(--ink)}button:disabled{opacity:.55;cursor:default}.modes button[aria-pressed=true]:disabled{opacity:1}
+.note{min-height:1.5em;margin:12px 0 0}.note.warn{color:#a83208}.note.ok{color:var(--green)}
+.flash{position:fixed;left:50%;top:38%;z-index:9;display:flex;align-items:center;gap:10px;padding:10px 20px;border:4px solid var(--green);border-radius:20px;background:#fff;color:var(--green);font-size:1.35rem;font-weight:bold;white-space:nowrap;pointer-events:none;box-shadow:0 6px 0 rgba(43,27,77,.25);transform:translate(-50%,-50%);animation:flash 1.2s ease-out both}
+.flash.long{white-space:normal;width:max-content;max-width:min(88vw,430px);line-height:1.3;animation-duration:2.6s}
+.flash span{font-size:2.4rem;line-height:1}.flash.no{border-color:#d3202f;color:#c01525}
+@keyframes flash{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}20%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
+@keyframes fade{0%,100%{opacity:0}12%,75%{opacity:1}}
+.end{text-align:center}.end .big{font-size:3rem;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1><button id="lang"></button></header>
+<div class="modes" id="modes"></div>
+<label class="funny"><input type="checkbox" id="funny"><span id="funnyText"></span></label>
+<section class="card end" id="start"></section>
+<section class="card" id="game" hidden>
+ <p class="session" id="session"></p>
+ <div class="status"><strong id="count"></strong><div class="dots" id="dots" aria-hidden="true"></div></div>
+ <form id="form" novalidate autocomplete="off">
+  <div class="problem" dir="ltr"><span id="q"></span><span>=</span>
+   <div class="ans"><input class="whole" id="w" inputmode="numeric" maxlength="2">
+    <div><input id="n" inputmode="numeric" maxlength="4"><hr><input id="d" inputmode="numeric" maxlength="4"></div></div></div>
+  <p class="tip" id="tip"></p>
+  <button class="go" id="check"></button>
+ </form>
+ <div id="out" aria-live="polite"></div>
+ <div class="after"><button class="go" id="next" hidden></button></div>
+</section>
+<section class="card end" id="end" hidden></section>
+</main>
+<script>
+// Google Apps Script address that saves the results. Same one as the timed worksheet.
+const RECEIVER_URL='https://script.google.com/macros/s/AKfycbwYxccHTiae4-dp4MnCpm318_MDx05jvl4BQu6QhQZFZ8kVI7nI7iFv8HRoZJuM8Ec/exec';
+// ---------- Math ----------
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a*b/gcd(a,b);
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+function solve(p){
+  const L=lcm(p.b,p.d),x=p.a*L/p.b,y=p.c*L/p.d,S=x+y,g=gcd(S,L);
+  return{L,x,y,S,g,rn:S/g,rd:L/g};
+}
+function makeProblem(mode){
+  if(mode==='mix')mode=Math.random()<.5?'same':'diff';
+  for(;;){
+    const b=rnd(2,12),d=mode==='same'?b:rnd(2,12);
+    if(mode==='same'&&b<3)continue;
+    if(mode==='diff'&&(b===d||lcm(b,d)>30))continue;
+    const a=rnd(1,b-1),c=rnd(1,d-1);
+    if(mode==='diff'&&(gcd(a,b)>1||gcd(c,d)>1))continue;
+    return{a,b,c,d};
+  }
+}
+// Works out what the student did. w = whole number, n = top, d = bottom.
+function diagnose(p,w,n,d){
+  const s=solve(p),N=w*d+n,eq=(t,u)=>N*u===t*d,same=p.b===p.d;
+  if(eq(s.S,s.L)){
+    if(n>=d)return{k:'bigPart'};
+    if(n>0&&gcd(n,d)>1)return{k:'notSimple',g:gcd(n,d)};
+    return{k:'correct'};
+  }
+  if(w===0){
+    if(eq(p.a+p.c,p.b+p.d))return{k:'addBoth'};
+    if(!same&&n===p.a+p.c&&[s.L,p.b,p.d,p.b*p.d].includes(d))return{k:'notConverted'};
+    if(!same&&d===s.L&&(n===s.x+p.c||n===p.a+s.y))return{k:'oneConverted'};
+    if(n===s.rd&&d===s.rn)return{k:'flipped'};
+  }
+  if(eq(p.a*p.c,p.b*p.d))return{k:'multiplied'};
+  if(s.x!==s.y&&eq(Math.abs(s.x-s.y),s.L))return{k:'subtracted'};
+  if((N*s.L-s.S*d)%(d*s.L)===0)return{k:'wrongWhole'};
+  if(w===0&&d%s.L===0)return{k:'slip',right:s.S*d/s.L};
+  if(N*s.L<=Math.max(s.x,s.y)*d)return{k:'tooSmall'};
+  return{k:'other'};
+}
+// ---------- Drawing ----------
+const fr=(n,d,c='')=>`<span class="fr ${c}" dir="ltr"><span>${n}</span><span>${d}</span></span>`;
+const mixed=(n,d,c='')=>{
+  const w=Math.floor(n/d),r=n%d;
+  return !r?`<b class="${c}">${w}</b>`:w?`<span class="mx ${c}" dir="ltr">${w}${fr(r,d)}</span>`:fr(n,d,c);
+};
+function bars(x,y,d){ // x pink pieces, then y blue pieces
+  let h='';
+  for(let k=0;k<Math.max(1,Math.ceil((x+y)/d));k++){
+    h+='<div class="bar">';
+    for(let i=k*d;i<(k+1)*d;i++)h+=`<i class="${i<x?'p':i<x+y?'b':''}"></i>`;
+    h+='</div>';
+  }
+  return `<div class="bars" aria-hidden="true">${h}</div>`;
+}
+const multiples=(m,to)=>{const r=[];for(let i=m;i<=to;i+=m)r.push(i);return `<span dir="ltr">${r.join(', ')}</span>`};
+// ---------- Words ----------
+const T={
+en:{
+ title:'Adding Fractions',lang:'עברית',same:'Same bottoms',diff:'Different bottoms',mix:'Mix them up',
+ count:(i,n)=>`Question ${i} of ${n}`,
+ tip:'Write your answer in simplest form. If it is 1 or more, write the whole number in the dashed box.',
+ check:'Check my answer',next:'Next question',finish:'See my score',
+ w:'Whole number',n:'Top number (numerator)',d:'Bottom number (denominator)',
+ blank:'Fill in both the top and the bottom number, or just a whole number.',
+ zero:'The bottom number can’t be 0. You can’t cut something into 0 pieces!',
+ yes:['Correct!','You got it!','Great work!','Exactly right!'],
+ did:'What happened',how:'How to solve it',wrote:x=>`You wrote ${x}.`,
+ notSimple:g=>`Right amount! Now simplify it. The top and the bottom can both be divided by ${g}. Fix your answer and check again.`,
+ almost:'Almost! Not finished yet.',
+ bigPart:one=>one?'Your answer is exactly 1 whole. Write 1 in the dashed box and leave the fraction empty.':'Your answer is more than 1. Write the whole number in the dashed box, and in the fraction write only what is left.',
+ m:{
+  addBoth:p=>`It looks like you added the top numbers and also the bottom numbers. The bottom only tells us the size of the pieces, so we never add the bottoms.`,
+  notConverted:p=>`It looks like you added the tops, ${p.a} + ${p.c}, right away. But ${fr(1,p.b)} pieces and ${fr(1,p.d)} pieces are different sizes. The top numbers have to change too before you add.`,
+  oneConverted:p=>`You found a good bottom number, but only one of the top numbers was changed. When you multiply the bottom, multiply that fraction’s top by the same number.`,
+  flipped:p=>`You have the right numbers, but they are upside down. Swap the top and the bottom.`,
+  multiplied:p=>`It looks like you multiplied the fractions. This is a plus problem, so we count the pieces together.`,
+  subtracted:p=>`It looks like you subtracted. Look at the sign: it’s a plus.`,
+  wrongWhole:p=>`The fraction part is right, but the whole number isn’t. Count how many full wholes there are.`,
+  slip:(p,r)=>p.b===p.d?`Your bottom number is right. The mistake is in adding the tops: ${p.a} + ${p.c} = ${p.a+p.c}.`:`Your bottom number works well. The mistake is in the top number: with that bottom it should be ${r}.`,
+  tooSmall:p=>`Your answer isn’t bigger than the fractions you started with. When we add two fractions, the answer must be bigger than each of them.`,
+  other:p=>`This answer doesn’t match, and I can’t tell exactly which step went wrong. Follow the steps below and compare them with yours.`},
+ sSame:['Look at the bottoms',p=>`Both bottoms are ${p.b}, so all the pieces are the same size. We can add right away.`],
+ sFind:['Find a common bottom number',(p,s)=>`Count by ${p.b}: ${multiples(p.b,s.L)}<br>Count by ${p.d}: ${multiples(p.d,s.L)}<br>The first number in both lists is ${s.L}.`],
+ sConv:['Change the fractions',(p,s)=>`Make both bottoms ${s.L}. Whatever we do to the bottom, we do to the top.`],
+ sAdd:['Add the tops, keep the bottom',(p,s)=>`${s.x} pieces and ${s.y} pieces make ${s.S} pieces. The bottom stays ${s.L}.`],
+ sSimp:['Simplify',(p,s)=>`${s.S} and ${s.L} can both be divided by ${s.g}.`],
+ sMix:['Take out the wholes',(p,s)=>`The top is bigger than the bottom, so there is at least one whole.`],
+ done:(a,b)=>`You got ${a} out of ${b} on the first try`,
+ end:r=>r>=.9?'Fraction champion!':r>=.6?'Nice work! Keep going.':'Good practice! Every mistake teaches you something.',
+ funny:'Funny',
+ // Funny mode: add, change or delete lines here. Each line needs quotes around it and a comma after it.
+ funnyGood:[
+  "You are great!",
+  "You are the smartest kid in the world!",
+  "What?! How old are you?",
+  "How are you doing that so perfectly?!",
+  "Somebody call Einstein, he has competition!",
+  "The calculator wants lessons from you!",
+ ],
+ funnyBad:[
+  "You're not that smart, are you?",
+  "Maybe use a calculator?",
+  "You should learn more at school!",
+  "It seems you don't do your homework every day...",
+  "Have you been checked by a doctor?",
+  "Wait, what did you drink today?!",
+  "Are you drunk?",
+  "The fractions want an apology!",
+ ],
+ good:'Good job!',no:'Not the answer',
+ session:n=>`Session ${n}`,over:n=>`Session ${n} is finished`,toNext:n=>`Go to session ${n}`,name:'Name',needName:'Write your name first.',start:'Start',other:'New student',send:'Send to my teacher',resend:'Send again',
+ s:{'':'',sending:'Sending your answers…',ok:'Your answers were sent. Thank you!',maybe:'Your answers were sent, but this computer couldn’t confirm it. Ask your teacher to check.',fail:'The answers could not be saved. Try sending again, or show this screen to your teacher.',offline:'No internet connection. Connect and send again.'}
+},
+he:{
+ title:'חיבור שברים',lang:'English',same:'מכנים שווים',diff:'מכנים שונים',mix:'הכול ביחד',
+ count:(i,n)=>`שאלה ${i} מתוך ${n}`,
+ tip:'כתבו את התשובה בצורה מצומצמת. אם היא 1 או יותר, כתבו את המספר השלם במשבצת המקווקוות.',
+ check:'בדיקת התשובה',next:'לשאלה הבאה',finish:'לתוצאה שלי',
+ w:'מספר שלם',n:'מונה (המספר העליון)',d:'מכנה (המספר התחתון)',
+ blank:'מלאו גם את המונה וגם את המכנה, או רק מספר שלם.',
+ zero:'המכנה לא יכול להיות 0. אי אפשר לחלק משהו ל־0 חלקים!',
+ yes:['נכון!','כל הכבוד!','עבודה מצוינת!','בדיוק!'],
+ did:'מה קרה כאן',how:'איך פותרים',wrote:x=>`כתבתם ${x}.`,
+ notSimple:g=>`הכמות נכונה! עכשיו צריך לצמצם. אפשר לחלק גם את המונה וגם את המכנה ב־${g}. תקנו ובדקו שוב.`,
+ almost:'כמעט! עוד לא סיימתם.',
+ bigPart:one=>one?'התשובה שלכם היא בדיוק שלם אחד. כתבו 1 במשבצת המקווקוות והשאירו את השבר ריק.':'התשובה שלכם גדולה מ־1. כתבו את המספר השלם במשבצת המקווקוות, ובשבר כתבו רק את מה שנשאר.',
+ m:{
+  addBoth:p=>`נראה שחיברתם את המונים וגם את המכנים. המכנה רק אומר לנו מה גודל החלקים, ולכן אף פעם לא מחברים מכנים.`,
+  notConverted:p=>`נראה שחיברתם מיד את המונים <span dir="ltr">${p.a} + ${p.c}</span>. אבל חלקים של ${fr(1,p.b)} וחלקים של ${fr(1,p.d)} הם בגדלים שונים. לפני שמחברים, גם המונים צריכים להשתנות.`,
+  oneConverted:p=>`מצאתם מכנה משותף טוב, אבל רק אחד המונים השתנה. כשמכפילים את המכנה, מכפילים גם את המונה של אותו שבר באותו מספר.`,
+  flipped:p=>`המספרים נכונים, אבל הם הפוכים. החליפו בין המונה למכנה.`,
+  multiplied:p=>`נראה שכפלתם את השברים. זה תרגיל חיבור, ולכן סופרים את החלקים ביחד.`,
+  subtracted:p=>`נראה שחיסרתם. שימו לב לסימן: זה פלוס.`,
+  wrongWhole:p=>`השבר נכון, אבל המספר השלם לא. ספרו כמה שלמים מלאים יש.`,
+  slip:(p,r)=>p.b===p.d?`המכנה נכון. הטעות היא בחיבור המונים: <span dir="ltr">${p.a} + ${p.c} = ${p.a+p.c}</span>.`:`המכנה מתאים. הטעות היא במונה: עם המכנה הזה הוא צריך להיות ${r}.`,
+  tooSmall:p=>`התשובה לא גדולה מהשברים שהתחלנו איתם. כשמחברים שני שברים, התשובה חייבת להיות גדולה מכל אחד מהם.`,
+  other:p=>`התשובה לא מתאימה, ואי אפשר לדעת בדיוק באיזה שלב הייתה הטעות. עברו על השלבים והשוו למה שעשיתם.`},
+ sSame:['מסתכלים על המכנים',p=>`שני המכנים הם ${p.b}, ולכן כל החלקים באותו גודל. אפשר לחבר מיד.`],
+ sFind:['מוצאים מכנה משותף',(p,s)=>`כפולות של ${p.b}: ${multiples(p.b,s.L)}<br>כפולות של ${p.d}: ${multiples(p.d,s.L)}<br>המספר הראשון שמופיע בשתי הרשימות הוא ${s.L}.`],
+ sConv:['מרחיבים את השברים',(p,s)=>`רוצים ששני המכנים יהיו ${s.L}. מה שעושים למכנה, עושים גם למונה.`],
+ sAdd:['מחברים את המונים, המכנה נשאר',(p,s)=>`מספר החלקים ביחד: <span dir="ltr">${s.x} + ${s.y} = ${s.S}</span>. המכנה נשאר ${s.L}.`],
+ sSimp:['מצמצמים',(p,s)=>`אפשר לחלק גם את ${s.S} וגם את ${s.L} ב־${s.g}.`],
+ sMix:['מוציאים שלמים',(p,s)=>`המונה גדול מהמכנה, ולכן יש כאן לפחות שלם אחד.`],
+ done:(a,b)=>`עניתם נכון בניסיון הראשון על ${a} מתוך ${b}`,
+ end:r=>r>=.9?'אלופי השברים!':r>=.6?'יפה מאוד! ממשיכים להתאמן.':'אימון טוב! מכל טעות לומדים.',
+ funny:'מצחיק',
+ // מצב מצחיק: אפשר להוסיף, לשנות או למחוק שורות כאן
+ funnyGood:[
+  "וואו, פשוט גאונות!",
+  "המוח הכי חכם בעולם!",
+  "מה?! כבר פרופסור בגיל הזה?",
+  "איך עושים את זה כל כך מושלם?!",
+  "תתקשרו לאיינשטיין, יש לו תחרות!",
+  "המחשבון מבקש שיעור פרטי!",
+ ],
+ funnyBad:[
+  "לא הכי חכם היום, אה?",
+  "אולי כדאי להשתמש במחשבון?",
+  "כדאי ללמוד קצת יותר בבית הספר!",
+  "נראה ששיעורי הבית לא נעשים כל יום...",
+  "כבר הייתה בדיקה אצל רופא?",
+  "רגע, מה שתו פה היום?!",
+  "תגידו, אתם שיכורים?",
+  "השברים דורשים התנצלות!",
+ ],
+ good:'כל הכבוד!',no:'זו לא התשובה',
+ session:n=>`תרגול ${n}`,over:n=>`סיימתם את תרגול ${n}`,toNext:n=>`לתרגול ${n}`,name:'שם',needName:'קודם כתבו את השם.',start:'התחלה',other:'תלמיד חדש',send:'שליחה למורה',resend:'שליחה מחדש',
+ s:{'':'',sending:'התשובות נשלחות למורה...',ok:'התשובות נשלחו למורה. תודה!',maybe:'התשובות נשלחו, אבל המחשב לא הצליח לאשר שהן התקבלו. בקשו מהמורה לבדוק.',fail:'לא ניתן היה לשמור את התשובות. לחצו שוב על שליחה, או הראו את המסך הזה למורה.',offline:'אין חיבור לאינטרנט. התחברו ולחצו שוב על שליחה.'}
+}};
+function stepsHTML(p,t){
+  const s=solve(p),out=[],m1=s.L/p.b,m2=s.L/p.d;
+  const add=(k,math='',pic='')=>out.push([t[k][0],t[k][1](p,s),math,pic]);
+  if(p.b===p.d)add('sSame','',bars(p.a,0,p.b)+bars(0,p.c,p.d));
+  else{
+    add('sFind');
+    const conv=(n,d,m,c)=>`<div class="math">${fr(n,d,c)} = ${m===1?'':fr(`${n} × ${m}`,`${d} × ${m}`,c)+' = '}${fr(n*m,d*m,c)}</div>`;
+    add('sConv',conv(p.a,p.b,m1,'pink')+bars(s.x,0,s.L)+conv(p.c,p.d,m2,'blue')+bars(0,s.y,s.L));
+  }
+  add('sAdd',`<div class="math">${fr(s.x,s.L,'pink')} + ${fr(s.y,s.L,'blue')} = ${fr(s.S,s.L)}</div>`,bars(s.x,s.y,s.L));
+  if(s.g>1)add('sSimp',`<div class="math">${fr(`${s.S} ÷ ${s.g}`,`${s.L} ÷ ${s.g}`)} = ${s.rd===1?`<b class="green">${s.rn}</b>`:fr(s.rn,s.rd,'green')}</div>`);
+  if(s.rn>s.rd&&s.rd>1)add('sMix',`<div class="math">${fr(s.rn,s.rd)} = ${mixed(s.rn,s.rd,'green')}</div>`);
+  return out.map((o,i)=>`<div class="step"><h3>${i+1}. ${o[0]}</h3><p>${o[1]}</p>${o[2]}${o[3]}</div>`).join('');
+}
+// ---------- Sounds (made by the browser, no sound files needed) ----------
+// Each note: [pitch in Hz, start, length, loudness, wave shape]
+const SOUNDS={
+  right:[[523.25,0,.22,.22,'triangle'],[659.25,.09,.22,.22,'triangle'],[783.99,.18,.22,.22,'triangle'],[1046.5,.27,.7,.26,'triangle'],[1318.5,.27,.7,.1,'sine'],[2093,.36,.5,.05,'sine']],
+  wrong:[[233.08,0,.2,.2,'square'],[164.81,.2,.42,.2,'square']],
+  almost:[[587.33,0,.18,.2,'sine'],[659.25,.16,.35,.2,'sine']]
+};
+function schedule(ac,kind,at){
+  const soft=ac.createBiquadFilter();soft.type='lowpass';soft.frequency.value=kind==='wrong'?900:6000;soft.connect(ac.destination);
+  for(const[hz,start,len,vol,shape]of SOUNDS[kind]){
+    const o=ac.createOscillator(),g=ac.createGain(),t=at+start;
+    o.type=shape;o.frequency.value=hz;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len);
+    o.connect(g).connect(soft);o.start(t);o.stop(t+len+.02);
+  }
+}
+let audio;
+function sound(kind){
+  try{
+    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    schedule(audio,kind,audio.currentTime+.03);
+  }catch(e){} // no sound support: the game still works
+}
+// ---------- Game ----------
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id),ROUND=10;
+let lang='he',mode='mix',p,results,tried,done,last=null,praise=0;
+let items,shownAt,student='',session=1,sendState='',roundId,finishedAt;
+try{if(localStorage.getItem('fractionsLanguage')==='en')lang='en'}catch(e){}
+const boxes=['w','n','d'];
+function modes(){ // the kind of problem is locked while a session is running
+  const locked=!$('game').hidden;
+  $('modes').innerHTML=['same','diff','mix'].map(m=>`<button data-m="${m}" aria-pressed="${m===mode}" ${locked?'disabled':''}>${T[lang][m]}</button>`).join('');
+}
+function labels(){
+  const t=T[lang];
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
+  document.title=t.title;$('title').textContent=t.title;$('lang').textContent=t.lang;
+  $('tip').textContent=t.tip;$('check').textContent=t.check;
+  boxes.forEach(b=>$(b).setAttribute('aria-label',t[b]));
+  $('funnyText').textContent=t.funny;modes();
+  status();feedback();if(!$('end').hidden)showEnd();if(!$('start').hidden)showStart();
+}
+function status(){
+  const t=T[lang],i=Math.min(ROUND,results.length+(done?0:1));
+  $('session').textContent=t.session(session);
+  $('count').textContent=t.count(i,ROUND);
+  $('dots').innerHTML=Array.from({length:ROUND},(_,k)=>`<i class="${k in results?(results[k]?'ok':'no'):''}"></i>`).join('');
+  $('next').textContent=results.length>=ROUND?t.finish:t.next;
+}
+function newProblem(){
+  let q;do q=makeProblem(mode);while(p&&JSON.stringify(q)===JSON.stringify(p));
+  p=q;tried=false;shownAt=performance.now();
+  $('q').innerHTML=`${fr(p.a,p.b,'pink')} + ${fr(p.c,p.d,'blue')}`;
+  done=false;last=null;
+  boxes.forEach(b=>{$(b).value='';$(b).disabled=false});
+  $('check').hidden=false;$('next').hidden=true;$('tip').hidden=false;
+  status();feedback();$('n').focus({preventScroll:true});$('game').scrollIntoView({block:'start'});
+}
+function newRound(){
+  results=[];items=[];finishedAt='';sendState='';
+  roundId=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  $('start').hidden=$('end').hidden=true;$('game').hidden=false;modes();newProblem()}
+function feedback(){
+  const t=T[lang],o=$('out');
+  if(!last){o.innerHTML='';return}
+  const{r,w,n,d}=last,box=(c,h)=>`<div class="fb ${c} pop">${h}</div>`;
+  if(r.k==='blank'||r.k==='zero')o.innerHTML=box('hint',`<p>${t[r.k]}</p>`);
+  else if(r.k==='notSimple')o.innerHTML=box('hint',`<p>${t.notSimple(r.g)}</p>`);
+  else if(r.k==='bigPart')o.innerHTML=box('hint',`<h2>${t.almost}</h2><p>${t.bigPart(w*d+n===d)}</p>`);
+  else if(r.k==='correct'){
+    o.innerHTML=box('good',`<h2>${t.yes[praise%t.yes.length]}</h2>`);
+  }else{
+    const mine=n===0?`<b>${w}</b>`:w?`<span class="mx" dir="ltr">${w}${fr(n,d)}</span>`:fr(n,d);
+    o.innerHTML=box('bad',`<h2>${t.did}</h2><p>${t.wrote(mine)}</p><p>${t.m[r.k](p,r.right)}</p>`)+
+      `<div class="steps"><h2>${t.how}</h2>${stepsHTML(p,t)}</div>`;
+  }
+}
+function finish(ok){
+  results.push(ok);done=true;
+  boxes.forEach(b=>$(b).disabled=true);
+  $('check').hidden=true;$('tip').hidden=true;$('next').hidden=false;
+  status();$('next').focus({preventScroll:true});
+}
+function showStart(warn){ // name first, like on a test; the timer starts with the first problem
+  const t=T[lang];
+  $('game').hidden=$('end').hidden=true;$('start').hidden=false;modes();
+  $('start').innerHTML=`<form id="startForm" autocomplete="off"><div class="name"><label for="student">${t.name}</label><input id="student" maxlength="60" dir="auto"></div>
+  <button class="go">${t.start}</button><p class="note warn" role="status">${warn?t.needName:''}</p></form>`;
+  const box=$('student');box.value=student;box.oninput=()=>{student=box.value};box.focus({preventScroll:true});
+  $('startForm').onsubmit=e=>{e.preventDefault();student.trim()?newRound():showStart(true)};
+}
+function showEnd(){
+  const t=T[lang],k=results.filter(Boolean).length;
+  $('game').hidden=true;$('end').hidden=false;modes();
+  const sent=sendState==='ok'||sendState==='maybe',busy=sendState==='sending',failed=sendState==='fail'||sendState==='offline';
+  $('end').innerHTML=`<p class="session">${t.over(session)}</p><h2>${t.end(k/ROUND)}</h2><p class="big" dir="ltr">${k} / ${ROUND}</p><p>${t.done(k,ROUND)}</p>
+  <form id="sendForm" autocomplete="off">
+   <p>${t.name}: <b id="who" dir="auto"></b></p>
+   <div class="after">${sent?`<button type="button" class="go" id="again">${t.toNext(session+1)}</button><button type="button" class="go again" id="other">${t.other}</button>`:`<button class="go" id="send" ${busy?'disabled':''}>${failed?t.resend:t.send}</button>`}</div>
+  </form>
+  <p class="note ${sent?'ok':failed?'warn':''}" role="status">${t.s[sendState]}</p>`;
+  $('who').textContent=student.trim();
+  // The next session opens only after this one was sent, so no results get lost.
+  if(sent){
+    $('again').onclick=()=>{session++;newRound()};
+    $('other').onclick=()=>{student='';session=1;showStart()};
+  }
+  $('sendForm').onsubmit=e=>{e.preventDefault();sendResults()};
+}
+function setSend(x,id=roundId){if(id!==roundId)return;sendState=x;showEnd()} // ignore a late reply once a new round has begun
+async function sendResults(){
+  if(['sending','ok','maybe'].includes(sendState))return;
+  // Same fields as the timed worksheet. The id stays the same on a resend, so the sheet can skip repeats.
+  const id=roundId,body=JSON.stringify({id:roundId,student:student.trim(),finishedAt,items});
+  const post=o=>fetch(RECEIVER_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,...o});
+  setSend('sending');
+  try{const data=await(await post({})).json();setSend(data&&data.ok?'ok':'fail',id)}
+  catch(e){ // reply unreadable: send once more without needing a reply
+    try{await post({mode:'no-cors'});setSend('maybe',id)}catch(e2){setSend('offline',id)}
+  }
+}
+const bags={};
+function funnyLine(key){ // random, and every line is used once before any repeats
+  const k=lang+key;
+  if(!bags[k]||!bags[k].length)bags[k]=T[lang][key].slice().sort(()=>Math.random()-.5);
+  return bags[k].pop();
+}
+function flash(ok){ // small pop-up that goes away by itself
+  document.querySelectorAll('.flash').forEach(x=>x.remove());
+  const x=document.createElement('div'),funny=$('funny').checked;
+  x.className='flash'+(ok?'':' no')+(funny?' long':'');x.setAttribute('aria-hidden','true');
+  x.innerHTML=`<span>${ok?'👍':'❌'}</span>${funny?funnyLine(ok?'funnyGood':'funnyBad'):T[lang][ok?'good':'no']}`;
+  document.body.append(x);setTimeout(()=>x.remove(),funny?2600:1200);
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();if(done)return;
+  const[ws,ns,ds]=boxes.map(b=>$(b).value.trim()),num=/^\d*$/;
+  const onlyWhole=ws&&!ns&&!ds;
+  if(![ws,ns,ds].every(v=>num.test(v))||(!onlyWhole&&(!ns||!ds))){last={r:{k:'blank'}};feedback();return}
+  const w=+ws||0,n=onlyWhole?0:+ns,d=onlyWhole?1:+ds;
+  if(d===0){last={r:{k:'zero'}};feedback();return}
+  // The teacher gets the first answer to each problem, before any correction.
+  if(!items[results.length])items[results.length]={n1:p.a,d1:p.b,n2:p.c,d2:p.d,whole:ws,num:ns,den:ds,
+    secs:Math.min(3599,Math.round((performance.now()-shownAt)/1000))};
+  const r=diagnose(p,w,n,d);last={r,w,n,d};
+  if(r.k==='correct'){sound('right');flash(true);praise++;feedback();finish(!tried)}
+  else if(r.k==='notSimple'||r.k==='bigPart'){if(r.k==='notSimple')tried=true;sound('almost');feedback()} // a missing whole number is unfinished, not a mistake
+  else{sound('wrong');flash(false);feedback();finish(false)}
+};
+boxes.forEach(b=>$(b).oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')});
+$('next').onclick=()=>{document.querySelectorAll('.flash').forEach(x=>x.remove());if(results.length<ROUND)return newProblem();finishedAt=new Date().toLocaleString('he-IL');showEnd()};
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(m&&$('game').hidden){mode=m;modes();$('modes').querySelector(`[data-m=${m}]`).focus()}};
+$('lang').onclick=()=>{lang=lang==='en'?'he':'en';try{localStorage.setItem('fractionsLanguage',lang)}catch(e){}labels()};
+results=[];labels();
+}
+</script>
+</body>
+</html>
