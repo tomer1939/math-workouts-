@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>
+// ▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼
+// WRITE YOUR FILE NAMES HERE
+// Change only the text between the quotes on the seven "file:" lines.
+// Write the full file name including .html, exactly as it appears in the folder.
+// All the files must be in the same folder as this menu file.
+var SUBJECTS = [
+  { name: 'חיבור',
+    file: 'addition-practice-sheets-he with timer.html' },   // <-- FILE NAME 1: addition
+
+  { name: 'חיבור שברים',
+    file: 'fractions-practice-sheets-he with timer.html' },  // <-- FILE NAME 2: fractions
+
+  { name: 'לוח הכפל',
+    file: 'multiplication-practice-sheets-he.html' },  // <-- FILE NAME 3: multiplication table
+
+  { name: 'אחוזים',
+    file: 'percent-practice-sheets-he.html' },         // <-- FILE NAME 4: percentages
+
+  { name: 'שברים לעשרוניים',
+    file: 'decimal-practice-sheets-he.html' },         // <-- FILE NAME 5: fractions to decimals
+
+  { name: 'חיבור שברים אינטראקטיבי',
+    file: 'adding-fractions-interactive.html' },       // <-- FILE NAME 6: interactive fractions
+
+  { name: 'השוואת שברים אינטראקטיבית',
+    file: 'comparing-fractions-interactive.html' }     // <-- FILE NAME 7: comparing fractions
+];
+// ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+// Nothing below this line needs to be changed.
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגול חשבון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one centered worksheet card on graph paper, same as the practice pages; one large button per subject. */
+:root {
+  color-scheme: light;
+  --bg: #f3f6fb;
+  --grid: #dde5f2;
+  --sheet: #ffffff;
+  --ink: #1b2a4e;
+  --muted: #5d6b8a;
+  --line: #c9d4e8;
+  --accent: #2563eb;
+  --accent-ink: #ffffff;
+  --font-display: "Rubik", "Arial Hebrew", Arial, system-ui, sans-serif;
+  --font-body: "Rubik", "Arial Hebrew", Arial, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101828; --grid: #1a2438; --sheet: #172036; --ink: #e8eefc; --muted: #9aa9c7;
+    --line: #2c3a58; --accent: #6ea0ff; --accent-ink: #0c1530;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.45;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--sheet);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 28px clamp(16px, 4vw, 36px) 32px;
+}
+h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 6vw, 2.5rem);
+  line-height: 1.15;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+.sub { color: var(--muted); margin: 0 0 22px; }
+.menu { display: grid; gap: 12px; }
+.menu a {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  font-family: var(--font-display); font-weight: 600; font-size: 1.4rem;
+  color: var(--accent-ink); background: var(--accent);
+  border: 2px solid var(--accent); border-radius: 12px;
+  padding: 16px 20px;
+}
+.menu a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.menu a:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { .menu a:active { transform: none; } }
+</style>
+</head>
+<body>
+
+<main class="sheet">
+  <h1>תרגול חשבון</h1>
+  <p class="sub">בחרו נושא לתרגול.</p>
+  <nav class="menu" id="menu" aria-label="נושאים"></nav>
+</main>
+
+<script>
+(function () {
+  var menu = document.getElementById('menu');
+  SUBJECTS.forEach(function (s) {
+    var a = document.createElement('a');
+    a.textContent = s.name;
+    // Works with spaces and Hebrew letters in the file name.
+    a.href = encodeURIComponent(String(s.file).trim());
+    menu.appendChild(a);
+  });
+})();
+</script>
+</body>
+</html>
