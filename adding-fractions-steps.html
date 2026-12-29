@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חיבור שברים: מראים את הדרך</title>
+<style>
+:root{color-scheme:light;--ink:#2b1b4d;--pink:#d6246e;--blue:#1769d1;--green:#14804a;--sun:#ffd23f;--paper:#fffdf5;--line:#d9cff0;--soft:#6a5e85}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--sun);
+ font:18px/1.55 "Arial Rounded MT Bold","Nunito","Trebuchet MS",Arial,sans-serif}
+main{max-width:1090px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(1.5rem,5vw,2.2rem);line-height:1.15;margin:0}
+h2{font-size:1.3rem;margin:0 0 8px}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--ink);border-radius:14px;padding:8px 16px;background:#fff;min-height:46px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+button:disabled{cursor:default;opacity:.55}
+.opts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 12px}
+.opts>div{display:flex;flex-wrap:wrap;gap:8px}
+.opts button[aria-pressed=true]{background:var(--ink);color:#fff}
+.opts button[aria-pressed=true]:disabled{opacity:1}
+.funny{display:inline-flex;align-items:center;gap:10px;margin:0 0 12px;min-height:40px;font-weight:bold;cursor:pointer}
+.funny input{width:26px;height:26px;margin:0;accent-color:var(--pink);cursor:pointer}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:24px;padding:20px}
+.status{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;align-items:center}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.15;margin:0 3px;font-weight:bold;white-space:nowrap}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 5px}
+.fr>span:last-child{padding:0 5px}
+.mx{display:inline-flex;align-items:center;vertical-align:middle;font-weight:bold}
+.pink{color:var(--pink)}.blue{color:var(--blue)}.green{color:var(--green)}
+.problem{display:flex;justify-content:center;align-items:center;gap:14px;font-size:2.3rem;margin:14px 0 6px}
+.lead{text-align:center;margin:0 0 14px;min-height:1.5em}
+/* the five boxes: a row on a computer, one under another on a phone */
+.steps{display:flex;flex-direction:column;gap:30px}
+.step{position:relative;order:var(--o);border:3px solid var(--line);border-radius:16px;background:#fff;padding:10px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.step+.step::before{content:"↓";position:absolute;top:-31px;left:50%;transform:translateX(-50%);color:var(--soft);font-size:1.25rem;line-height:27px}
+.step h3{margin:0;font-size:1rem;line-height:1.25;text-align:center;color:var(--soft)}
+.step.now{border-color:var(--blue);box-shadow:0 0 0 3px #cfe2fb}.step.now h3{color:var(--ink)}
+.step.ok{border-color:var(--green);background:#effaf3}.step.ok h3{color:var(--green)}
+.row{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.3rem;font-weight:bold}
+.fi{display:inline-flex;flex-direction:column;gap:5px}
+.fi>span{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.fi hr{width:100%;border:0;border-top:3px solid currentColor;margin:0}
+.step input{font:inherit;font-weight:bold;text-align:center;width:58px;height:48px;padding:0;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.step input.whole{border-style:dashed}
+.step input:disabled{border-color:var(--line);background:#f6f3fc;-webkit-text-fill-color:var(--ink);opacity:1}
+.step.ok input:disabled{border-color:transparent;background:transparent}
+.remind{margin:0;font-size:.85rem;line-height:1.25;color:var(--blue);font-weight:bold;text-align:center}
+.panel{order:var(--o)}
+.go{display:block;margin:0 auto;background:var(--green);color:#fff;font-size:1.2rem;padding:8px 34px}
+.fb{margin-top:16px;border-radius:18px;padding:14px 16px;border:3px solid}
+.fb p{margin:0 0 8px}.fb p:last-child{margin:0}
+.fb.good{background:#dcf8e6;border-color:var(--green)}
+.fb.hint{background:#fff1c2;border-color:#b87900}
+.fb.bad{background:#ffe9d6;border-color:#d9630b}
+.fb.show{background:#fff;border-color:var(--blue)}
+.fb+.go{margin-top:16px}
+.math{direction:ltr;text-align:center;font-size:1.3rem;margin:10px 0}
+.bars{direction:ltr;display:grid;gap:8px;margin:10px auto;max-width:620px}
+.bar{display:flex;height:28px;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+.bar i{flex:1;border-right:2px solid var(--ink)}.bar i:last-child{border:0}
+.bar .p{background:var(--pink)}.bar .b{background:var(--blue)}
+.center{text-align:center}
+.start ol{display:inline-block;text-align:start;margin:4px 0 18px;padding-inline-start:28px}
+.name{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:0 0 14px;font-weight:bold}
+.name input{font:inherit;font-weight:normal;color:inherit;background:#fff;border:3px solid var(--ink);border-radius:14px;width:min(100%,260px);height:50px;padding:0 12px}
+.note{min-height:1.5em;margin:12px 0 0}.note.warn{color:#a83208}.note.good{color:var(--green)}
+.big{font-size:3rem;line-height:1.1;margin:6px 0}
+.table{display:grid;gap:10px;max-width:560px;margin:18px auto;text-align:start}
+.table div{display:grid;grid-template-columns:minmax(0,1fr) 110px 74px;gap:12px;align-items:center;line-height:1.3}
+.table b{white-space:nowrap}
+.table .meter{height:18px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff;display:block}
+.table .meter i{display:block;height:100%;background:var(--green)}
+.after{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}.after .go{margin:0}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.96)}}
+.flash{position:fixed;left:50%;top:30%;z-index:9;display:flex;align-items:center;gap:10px;padding:10px 20px;border:4px solid var(--green);border-radius:20px;background:#fff;color:var(--green);font-size:1.35rem;font-weight:bold;white-space:nowrap;pointer-events:none;box-shadow:0 6px 0 rgba(43,27,77,.25);transform:translate(-50%,-50%);animation:flash 1.2s ease-out both}
+.flash.long{white-space:normal;width:max-content;max-width:min(88vw,430px);line-height:1.3;animation-duration:2.6s}
+.flash span{font-size:2.2rem;line-height:1}.flash.no{border-color:#d3202f;color:#c01525}
+@keyframes flash{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}20%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
+@keyframes fade{0%,100%{opacity:0}12%,75%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.flash{animation-name:fade}}
+[hidden]{display:none!important}
+@media(max-width:700px){.playing{display:none}}
+@media(min-width:1040px){
+ .steps{display:grid;grid-template-columns:.95fr 2.2fr 1.4fr .95fr 1.35fr;justify-content:center;gap:0 28px}
+ .steps.two{grid-template-columns:230px 230px}
+ .step{min-width:0}
+ .step+.step::before{content:"→";top:50%;left:-29px;width:24px;text-align:center;transform:translateY(-50%)}
+ .step h3{min-height:2.5em;display:flex;align-items:center;max-width:9.5em}
+ .panel{order:99;grid-column:1/-1;margin-top:18px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1><button id="lang"></button></header>
+<div class="opts" id="opts"><div id="modes"></div><div id="levels"></div></div>
+<label class="funny"><input type="checkbox" id="funny"><span id="funnyText"></span></label>
+<section class="card center start" id="start"></section>
+<section class="card" id="game" hidden>
+ <div class="status"><strong id="count"></strong><strong id="points"></strong></div>
+ <div class="problem" id="q" dir="ltr"></div>
+ <p class="lead" id="lead"></p>
+ <form id="form" class="steps" dir="ltr" novalidate autocomplete="off"></form>
+</section>
+<section class="card center" id="end" hidden></section>
+</main>
+<script>
+// ---------- Settings you can change ----------
+// Paste the address of your Google Sheets web app between the quotes. It ends with /exec
+const RECEIVER_URL='https://script.google.com/macros/s/AKfycbxAVEro6ocgSAyRXQo0YPUI2CyGW0vYsoUpo2C1Lhlk0dFmd04oQmhR2pXe0xpmJV8C/exec';
+const ROUND=10;       // problems in one session
+const SHOW_AFTER=3;   // after this many wrong tries, the app shows how to do the step
+const LEVEL_UP=.8;    // score needed for the app to suggest level 2
+// ---------- Math ----------
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a*b/gcd(a,b);
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+function makeProblem(mode){
+  if(mode==='mix')mode=Math.random()<.5?'same':'diff';
+  for(;;){
+    const b=rnd(2,12),d=mode==='same'?b:rnd(2,12);
+    if(mode==='same'&&b<3)continue;
+    if(mode==='diff'&&(b===d||lcm(b,d)>30))continue;
+    const a=rnd(1,b-1),c=rnd(1,d-1);
+    if(mode==='diff'&&(gcd(a,b)>1||gcd(c,d)>1))continue;
+    return{a,b,c,d};
+  }
+}
+// Everything is worked out with L, the common denominator the student chose.
+function work(p,L){
+  const m1=L/p.b,m2=L/p.d,x=p.a*m1,y=p.c*m2,S=x+y,g=gcd(S,L);
+  return{L,m1,m2,x,y,S,g,rn:S/g,rd:L/g};
+}
+// Checks one box. Gives {ok:true}, or the name of the hint and its numbers.
+// soft:true = not finished or not in the right box yet, so it does not cost a point.
+const CHECK={
+ den(p,_,[L]){
+  if(L===0)return{k:'zero',soft:true};
+  if(L%p.b===0&&L%p.d===0)return{ok:true};
+  if(L===p.b+p.d)return{k:'denSum'};
+  if(L%p.b===0)return{k:'denOne',a:[L,p.b,p.d]};
+  if(L%p.d===0)return{k:'denOne',a:[L,p.d,p.b]};
+  return{k:'denNone',a:[L,p.b,p.d]};
+ },
+ mul(p,s,[t1,b1,t2,b2]){
+  for(const[t,b,m,den]of[[t1,b1,s.m1,p.b],[t2,b2,s.m2,p.d]]){
+   if(t===m&&b===m)continue;
+   if(m===1)return{k:'mulOne',a:[den]};
+   if(t!==b)return{k:'mulDiff'};
+   return{k:'mulWrong',a:[den,b,den*b,s.L]};
+  }
+  return{ok:true};
+ },
+ new(p,s,[x,l1,y,l2]){
+  if(l1!==s.L||l2!==s.L)return{k:'newBot',a:[s.L]};
+  for(const[got,want,top,m]of[[x,s.x,p.a,s.m1],[y,s.y,p.c,s.m2]]){
+   if(got===want)continue;
+   return got===top?{k:'newSame',a:[top,m]}:{k:'newTop',a:[top,m]};
+  }
+  return{ok:true};
+ },
+ add(p,s,[S,l]){
+  if(S===s.S&&l===s.L)return{ok:true};
+  if(l===0)return{k:'zero',soft:true};
+  if(S*s.L===s.S*l)return{k:'early',a:[s.L],soft:true};
+  if(l===2*s.L)return{k:'addBoth',a:[s.L]};
+  if(l!==s.L)return{k:'addBot',a:[s.L]};
+  return{k:'addTop',a:[s.x,s.y]};
+ },
+ final(p,s,[w,n,d]){
+  if(d===0)return{k:'zero',soft:true};
+  const N=w*d+n;
+  if(N*s.L===s.S*d){
+   if(n>=d)return{k:'bigPart',a:[N===d]};
+   if(n>0&&gcd(n,d)>1)return{k:'notSimple',a:[gcd(n,d)]};
+   return{ok:true};
+  }
+  if(w>0&&n>=d)return{k:'keptTop'};
+  if((N*s.L-s.S*d)%(d*s.L)===0)return{k:'wrongWhole'};
+  return{k:'finalOther',a:[s.S,s.L]};
+ }
+};
+// ---------- Drawing ----------
+const fr=(n,d,c='')=>`<span class="fr ${c}" dir="ltr"><span>${n}</span><span>${d}</span></span>`;
+const mixed=(n,d,c='')=>{
+  const w=Math.floor(n/d),r=n%d;
+  return !r?`<b class="${c}">${w}</b>`:w?`<span class="mx ${c}" dir="ltr">${w}${fr(r,d)}</span>`:fr(n,d,c);
+};
+const ltr=x=>`<span dir="ltr" style="white-space:nowrap">${x}</span>`;
+function bars(x,y,d){ // x pink pieces, then y blue pieces
+  if(d>30)return'';
+  let h='';
+  for(let k=0;k<Math.max(1,Math.ceil((x+y)/d));k++){
+    h+='<div class="bar">';
+    for(let i=k*d;i<(k+1)*d;i++)h+=`<i class="${i<x?'p':i<x+y?'b':''}"></i>`;
+    h+='</div>';
+  }
+  return `<div class="bars" aria-hidden="true">${h}</div>`;
+}
+const multiples=(m,to)=>{const r=[];for(let i=m;i<=to;i+=m)r.push(i);return `<span dir="ltr">${r.join(', ')}</span>`};
+const math=h=>`<div class="math">${h}</div>`;
+// The worked step, shown after SHOW_AFTER wrong tries.
+const SHOW={
+ den:(p,s,t)=>{const L=lcm(p.b,p.d);return `<p>${t.lists(p.b,multiples(p.b,L),p.d,multiples(p.d,L),L)}</p>`},
+ mul:(p,s)=>math(`${p.b} × <b class="green">${s.m1}</b> = ${s.L}`)+math(`${p.d} × <b class="green">${s.m2}</b> = ${s.L}`)+
+   math(`${fr(`${p.a} × ${s.m1}`,`${p.b} × ${s.m1}`,'pink')} + ${fr(`${p.c} × ${s.m2}`,`${p.d} × ${s.m2}`,'blue')}`),
+ new:(p,s)=>math(`${fr(`${p.a} × ${s.m1}`,`${p.b} × ${s.m1}`,'pink')} = ${fr(s.x,s.L,'pink')}`)+
+   math(`${fr(`${p.c} × ${s.m2}`,`${p.d} × ${s.m2}`,'blue')} = ${fr(s.y,s.L,'blue')}`),
+ add:(p,s)=>math(`${fr(s.x,s.L,'pink')} + ${fr(s.y,s.L,'blue')} = ${fr(`${s.x} + ${s.y}`,s.L)} = ${fr(s.S,s.L,'green')}`)+bars(s.x,s.y,s.L),
+ final:(p,s)=>{
+  let h=fr(s.S,s.L);
+  if(s.g>1)h+=` = ${fr(`${s.S} ÷ ${s.g}`,`${s.L} ÷ ${s.g}`)} = ${fr(s.rn,s.rd,s.rn<s.rd?'green':'')}`;
+  if(s.rn>=s.rd)h+=` = ${mixed(s.rn,s.rd,'green')}`;
+  return math(h);
+ }
+};
+// ---------- Words ----------
+const T={
+en:{
+ title:'Adding Fractions: Show Your Way',lang:'עברית',same:'Same bottoms',diff:'Different bottoms',mix:'Mix them up',
+ l1:'Level 1: with step names',l2:'Level 2: no names',funny:'Funny',
+ name:{den:'Find a common denominator',mul:'Multiply top and bottom',new:'Write the new fractions',add:'Add the numerators',final:'Final answer'},
+ step:n=>`Step ${n}`,
+ intro:'Solve each problem one step at a time. The next box opens only when this one is right.',
+ rule:'You get a point for every step you get right on the first try.',
+ start:'Start',count:(i,n)=>`Problem ${i} of ${n}`,points:n=>`Points: ${n}`,
+ sameLead:'The bottoms are already the same, so you can add right away.',
+ remind:'Don’t forget to simplify if needed',
+ check:'Check this step',next:'Next problem',finish:'See my score',
+ num:'top number',bot:'bottom number',whole:'whole number',f1:'first fraction',f2:'second fraction',times:'multiply by',
+ blank:'Fill in all the boxes in this step.',blankFinal:'Fill in both the top and the bottom, or just a whole number.',
+ yes:['Correct!','You got it!','Great work!','Exactly right!'],
+ got:(a,b)=>`You got ${a} of ${b} steps right on the first try.`,
+ showT:'Here is how to do this step',now:'Now write it in the box yourself.',
+ lists:(b,x,d,y,L)=>`Count by ${b}: ${x}<br>Count by ${d}: ${y}<br>The first number in both lists is <b class="green">${L}</b>.`,
+ how:{
+  den:'Count by each bottom number, and look for a number that is in both lists.',
+  mul:'Ask: what do I multiply this bottom by to get the common denominator? Then do the same to the top.',
+  new:'Work out each multiplication you wrote in the step before.',
+  add:'Add only the top numbers. The bottom stays the same.',
+  final:'Can the top and the bottom be divided by the same number? Is the top bigger than the bottom?'},
+ h:{
+  zero:()=>'The bottom number can’t be 0. You can’t cut something into 0 pieces!',
+  denSum:()=>'It looks like you added the two bottoms. We need a number that both bottoms go into.',
+  denOne:(L,yes,no)=>`${L} works for ${yes}, but ${no} doesn’t go into ${L}.`,
+  denNone:(L,b,d)=>`${b} doesn’t go into ${L}, and ${d} doesn’t either.`,
+  mulOne:b=>`The bottom ${b} is already the common denominator, so that fraction doesn’t change. What number keeps it the same when you multiply?`,
+  mulDiff:()=>'The top and the bottom of a fraction must be multiplied by the same number. Otherwise the fraction changes its size.',
+  mulWrong:(b,m,r,L)=>`${ltr(`${b} × ${m} = ${r}`)}, but we need ${L}.`,
+  newBot:L=>`Both new bottoms should be your common denominator, ${L}.`,
+  newSame:(a,m)=>`One top is still ${a}. It also has to be multiplied by ${m}.`,
+  newTop:(a,m)=>`Check the top number again. How much is ${ltr(`${a} × ${m}`)}?`,
+  early:L=>`The amount is right! But here, first write it with the bottom ${L}. You can simplify in the last box.`,
+  addBoth:L=>`We never add the bottoms. The bottom tells us the size of the pieces, and it stays ${L}.`,
+  addBot:L=>`The bottom doesn’t change when we add. It stays ${L}.`,
+  addTop:(x,y)=>`Check the top number. How much is ${ltr(`${x} + ${y}`)}?`,
+  bigPart:one=>one?'The amount is right, but this is exactly 1 whole. Write it as a whole number in the dashed box.':'The amount is right, but it is 1 or more. Write the whole number in the dashed box, and in the fraction only what is left.',
+  notSimple:g=>`The amount is right, but it can still be simplified. The top and the bottom can both be divided by ${g}.`,
+  keptTop:()=>'You wrote a whole number, but the top of the fraction is still too big. After taking out the wholes, write only the pieces that are left.',
+  wrongWhole:()=>'The fraction part is right, but the whole number isn’t. Count how many full wholes there are.',
+  finalOther:(S,L)=>`Your answer isn’t equal to ${fr(S,L)}. Whatever you divide the top by, divide the bottom by the same number.`},
+ end:r=>r>=.9?'Fraction champion!':r>=.6?'Nice work! Keep going.':'Good practice! Every mistake teaches you something.',
+ done:'steps right on the first try',weak:x=>`Practice this step most: <b>${x}</b>`,
+ nameL:'Name',needName:'Write your name first.',send:'Send to my teacher',resend:'Send again',other:'New student',
+ s:{'':'',setup:'This app isn’t connected to the Google Sheet yet, so the answers can’t be sent.',sending:'Sending your answers…',ok:'Your answers were sent. Thank you!',maybe:'Your answers were sent, but this computer couldn’t confirm it. Ask your teacher to check.',fail:'The answers could not be saved. Try sending again, or show this screen to your teacher.',offline:'No internet connection. Connect and send again.'},
+ up:'Try level 2',again:'Another session',change:'Change settings',good:'Good job!',no:'Not yet',
+ // Funny mode: add, change or delete lines here. Each line needs quotes around it and a comma after it.
+ funnyGood:["You are great!","You are the smartest kid in the world!","What?! How old are you?","How are you doing that so perfectly?!","Somebody call Einstein, he has competition!","The calculator wants lessons from you!",],
+ funnyBad:["You're not that smart, are you?","Maybe use a calculator?","You should learn more at school!","It seems you don't do your homework every day...","Have you been checked by a doctor?","Wait, what did you drink today?!","Are you drunk?","The fractions want an apology!",]
+},
+he:{
+ title:'חיבור שברים: מראים את הדרך',lang:'English',same:'מכנים שווים',diff:'מכנים שונים',mix:'הכול ביחד',
+ l1:'רמה 1: עם שמות השלבים',l2:'רמה 2: בלי שמות',funny:'מצחיק',
+ name:{den:'מוצאים מכנה משותף',mul:'כופלים את המונה ואת המכנה',new:'כותבים את השברים החדשים',add:'מחברים את המונים',final:'תשובה סופית'},
+ step:n=>`שלב ${n}`,
+ intro:'פותרים כל תרגיל שלב אחרי שלב. המלבן הבא נפתח רק כשהמלבן הזה נכון.',
+ rule:'מקבלים נקודה על כל שלב שנכון כבר בניסיון הראשון.',
+ start:'התחלה',count:(i,n)=>`תרגיל ${i} מתוך ${n}`,points:n=>`נקודות: ${n}`,
+ sameLead:'המכנים כבר שווים, ולכן אפשר לחבר מיד.',
+ remind:'לא לשכוח לצמצם אם צריך',
+ check:'בדיקת השלב',next:'לתרגיל הבא',finish:'לתוצאה שלי',
+ num:'מונה',bot:'מכנה',whole:'מספר שלם',f1:'השבר הראשון',f2:'השבר השני',times:'כפול',
+ blank:'מלאו את כל המשבצות בשלב הזה.',blankFinal:'מלאו גם את המונה וגם את המכנה, או רק מספר שלם.',
+ yes:['נכון!','כל הכבוד!','עבודה מצוינת!','בדיוק!'],
+ got:(a,b)=>`שלבים נכונים בניסיון הראשון: ${a} מתוך ${b}.`,
+ showT:'כך עושים את השלב הזה',now:'עכשיו כתבו את זה בעצמכם במלבן.',
+ lists:(b,x,d,y,L)=>`כפולות של ${b}: ${x}<br>כפולות של ${d}: ${y}<br>המספר הראשון שמופיע בשתי הרשימות הוא <b class="green">${L}</b>.`,
+ how:{
+  den:'כתבו את הכפולות של כל מכנה, וחפשו מספר שמופיע בשתי הרשימות.',
+  mul:'שאלו: בכמה כופלים את המכנה הזה כדי להגיע למכנה המשותף? אחר כך עושים אותו דבר למונה.',
+  new:'חשבו כל כפל שכתבתם בשלב הקודם.',
+  add:'מחברים רק את המונים. המכנה נשאר אותו דבר.',
+  final:'האם אפשר לחלק את המונה ואת המכנה באותו מספר? האם המונה גדול מהמכנה?'},
+ h:{
+  zero:()=>'המכנה לא יכול להיות 0. אי אפשר לחלק משהו ל־0 חלקים!',
+  denSum:()=>'נראה שחיברתם את שני המכנים. צריך מספר שמתחלק בשני המכנים בלי שארית.',
+  denOne:(L,yes,no)=>`${L} מתחלק ב־${yes}, אבל לא מתחלק ב־${no}.`,
+  denNone:(L,b,d)=>`${L} לא מתחלק ב־${b} וגם לא ב־${d}.`,
+  mulOne:b=>`המכנה ${b} הוא כבר המכנה המשותף, ולכן השבר הזה לא משתנה. באיזה מספר כופלים כדי שהכול יישאר אותו דבר?`,
+  mulDiff:()=>'את המונה ואת המכנה של אותו שבר כופלים באותו מספר. אחרת גודל השבר משתנה.',
+  mulWrong:(b,m,r,L)=>`${ltr(`${b} × ${m} = ${r}`)}, אבל אנחנו צריכים ${L}.`,
+  newBot:L=>`שני המכנים החדשים צריכים להיות המכנה המשותף שלכם, ${L}.`,
+  newSame:(a,m)=>`אחד המונים עדיין ${a}. גם אותו צריך לכפול ב־${m}.`,
+  newTop:(a,m)=>`בדקו שוב את המונה. כמה זה ${ltr(`${a} × ${m}`)}?`,
+  early:L=>`הכמות נכונה! אבל כאן כותבים קודם עם המכנה ${L}. אפשר לצמצם במלבן האחרון.`,
+  addBoth:L=>`אף פעם לא מחברים מכנים. המכנה אומר לנו מה גודל החלקים, והוא נשאר ${L}.`,
+  addBot:L=>`המכנה לא משתנה כשמחברים. הוא נשאר ${L}.`,
+  addTop:(x,y)=>`בדקו את המונה. כמה זה ${ltr(`${x} + ${y}`)}?`,
+  bigPart:one=>one?'הכמות נכונה, אבל זה בדיוק שלם אחד. כתבו אותו כמספר שלם במשבצת המקווקוות.':'הכמות נכונה, אבל היא 1 או יותר. כתבו את המספר השלם במשבצת המקווקוות, ובשבר רק את מה שנשאר.',
+  notSimple:g=>`הכמות נכונה, אבל עוד אפשר לצמצם. אפשר לחלק גם את המונה וגם את המכנה ב־${g}.`,
+  keptTop:()=>'כתבתם מספר שלם, אבל המונה עדיין גדול מדי. אחרי שמוציאים את השלמים, כותבים בשבר רק את החלקים שנשארו.',
+  wrongWhole:()=>'השבר נכון, אבל המספר השלם לא. ספרו כמה שלמים מלאים יש.',
+  finalOther:(S,L)=>`התשובה לא שווה ל־${fr(S,L)}. במה שמחלקים את המונה, מחלקים גם את המכנה.`},
+ end:r=>r>=.9?'אלופי השברים!':r>=.6?'יפה מאוד! ממשיכים להתאמן.':'אימון טוב! מכל טעות לומדים.',
+ done:'שלבים נכונים בניסיון הראשון',weak:x=>`כדאי להתאמן הכי הרבה על השלב: <b>${x}</b>`,
+ nameL:'שם',needName:'קודם כתבו את השם.',send:'שליחה למורה',resend:'שליחה מחדש',other:'תלמיד חדש',
+ s:{'':'',setup:'האפליקציה עוד לא מחוברת לגיליון של Google, ולכן אי אפשר לשלוח את התשובות.',sending:'התשובות נשלחות למורה...',ok:'התשובות נשלחו למורה. תודה!',maybe:'התשובות נשלחו, אבל המחשב לא הצליח לאשר שהן התקבלו. בקשו מהמורה לבדוק.',fail:'לא ניתן היה לשמור את התשובות. לחצו שוב על שליחה, או הראו את המסך הזה למורה.',offline:'אין חיבור לאינטרנט. התחברו ולחצו שוב על שליחה.'},
+ up:'לנסות את רמה 2',again:'תרגול נוסף',change:'שינוי הגדרות',good:'כל הכבוד!',no:'עדיין לא',
+ // מצב מצחיק: אפשר להוסיף, לשנות או למחוק שורות כאן
+ funnyGood:["וואו, פשוט גאונות!","המוח הכי חכם בעולם!","מה?! כבר פרופסור בגיל הזה?","איך עושים את זה כל כך מושלם?!","תתקשרו לאיינשטיין, יש לו תחרות!","המחשבון מבקש שיעור פרטי!",],
+ funnyBad:["לא הכי חכם היום, אה?","אולי כדאי להשתמש במחשבון?","כדאי ללמוד קצת יותר בבית הספר!","נראה ששיעורי הבית לא נעשים כל יום...","כבר הייתה בדיקה אצל רופא?","רגע, מה שתו פה היום?!","תגידו, אתם שיכורים?","השברים דורשים התנצלות!",]
+}};
+// ---------- Sounds (made by the browser, no sound files needed) ----------
+const SOUNDS={
+  step:[[659.25,0,.14,.18,'triangle'],[880,.09,.25,.18,'triangle']],
+  right:[[523.25,0,.22,.22,'triangle'],[659.25,.09,.22,.22,'triangle'],[783.99,.18,.22,.22,'triangle'],[1046.5,.27,.7,.26,'triangle'],[1318.5,.27,.7,.1,'sine']],
+  wrong:[[233.08,0,.2,.2,'square'],[164.81,.2,.42,.2,'square']],
+  almost:[[587.33,0,.18,.2,'sine'],[659.25,.16,.35,.2,'sine']]
+};
+let audio;
+function sound(kind){
+  try{
+    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    const soft=audio.createBiquadFilter();soft.type='lowpass';soft.frequency.value=kind==='wrong'?900:6000;soft.connect(audio.destination);
+    for(const[hz,start,len,vol,shape]of SOUNDS[kind]){
+      const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+.03+start;
+      o.type=shape;o.frequency.value=hz;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len);
+      o.connect(g).connect(soft);o.start(t);o.stop(t+len+.02);
+    }
+  }catch(e){} // no sound support: the game still works
+}
+// ---------- Game ----------
+const $=id=>document.getElementById(id),ORDER=['den','mul','new','add','final'],BOXES={den:1,mul:4,new:4,add:2,final:3};
+let lang='he',mode='diff',level=1,screen='start',p,s,steps,cur,fb,num,points,total,stats,praise=0;
+let student='',needName=false,items,roundId,shownAt,sendState='';
+try{if(localStorage.getItem('fractionsLanguage')==='en')lang='en'}catch(e){}
+
+function newRound(){num=0;points=0;total=0;stats={};ORDER.forEach(k=>stats[k]=[0,0]);items=[];sendState='';needName=false;
+  roundId=Date.now().toString(36)+Math.random().toString(36).slice(2,10);screen='game';newProblem()}
+function newProblem(){
+  let q;do q=makeProblem(mode);while(p&&JSON.stringify(q)===JSON.stringify(p));
+  p=q;num++;cur=0;fb=null;shownAt=performance.now();
+  const same=p.b===p.d;
+  s=same?work(p,p.b):null; // different bottoms: set when the student finds a common denominator
+  steps=(same?ORDER.slice(3):ORDER).map(k=>({k,vals:Array(BOXES[k]).fill(''),wrong:0,first:null,ok:false}));
+  render();focusStep();
+}
+function stepBody(st,i){
+  const t=T[lang],on=i===cur&&!st.ok;
+  const inp=(j,label,cls='')=>`<input data-i="${j}" class="${cls}" inputmode="numeric" maxlength="${st.k==='final'&&j===0?2:4}" aria-label="${label}" value="${st.vals[j]}" ${on?'':'disabled'}>`;
+  const box=(a,b,c='')=>`<span class="fi ${c}"><span>${a}</span><hr><span>${b}</span></span>`;
+  const two=(f,cls)=>[0,1].map(q=>f(q,q?t.f2:t.f1,cls[q])).join('<span>+</span>');
+  switch(st.k){
+   case'den':return inp(0,t.name.den);
+   case'mul':return two((q,f,c)=>box(`${q?p.c:p.a} × ${inp(q*2,`${f}, ${t.num}, ${t.times}`)}`,`${q?p.d:p.b} × ${inp(q*2+1,`${f}, ${t.bot}, ${t.times}`)}`,c),['pink','blue']);
+   case'new':return two((q,f,c)=>box(inp(q*2,`${f}, ${t.num}`),inp(q*2+1,`${f}, ${t.bot}`),c),['pink','blue']);
+   case'add':return box(inp(0,t.num),inp(1,t.bot));
+   case'final':
+    if(st.ok)return mixed(s.rn,s.rd,'green');
+    return inp(0,t.whole,'whole')+box(inp(1,t.num),inp(2,t.bot));
+  }
+}
+function panel(){
+  const t=T[lang],done=cur>=steps.length;
+  let h='';
+  if(done){
+    const good=steps.filter(x=>!x.wrong).length;
+    const mid=p.b===p.d?'':`${fr(s.x,s.L,'pink')} + ${fr(s.y,s.L,'blue')} = `;
+    const raw=s.g>1||s.S>=s.L?`${fr(s.S,s.L)} = `:'';
+    h=`<div class="fb good pop"><h2>${t.yes[praise%t.yes.length]}</h2>${math(`${fr(p.a,p.b,'pink')} + ${fr(p.c,p.d,'blue')} = ${mid}${raw}${mixed(s.rn,s.rd,'green')}`)}<p>${t.got(good,steps.length)}</p></div>
+    <button type="button" class="go" id="next">${num>=ROUND?t.finish:t.next}</button>`;
+  }else{
+    const st=steps[cur];
+    if(fb){
+      const msg=fb.k==='blank'?(st.k==='final'?t.blankFinal:t.blank):t.h[fb.k](...(fb.a||[]));
+      const extra=!fb.soft&&st.wrong===SHOW_AFTER-1&&st.wrong>0?`<p>${t.how[st.k]}</p>`:'';
+      h+=`<div class="fb ${fb.soft?'hint':'bad'} pop"><p>${msg}</p>${extra}</div>`;
+    }
+    if(st.wrong>=SHOW_AFTER)h+=`<div class="fb show"><h2>${t.showT}</h2>${SHOW[st.k](p,s,t)}<p>${t.now}</p></div>`;
+    h+=`<button class="go" id="check">${t.check}</button>`;
+  }
+  return h;
+}
+function render(){
+  const t=T[lang],dir=lang==='he'?'rtl':'ltr';
+  document.documentElement.lang=lang;document.documentElement.dir=dir;
+  document.title=t.title;$('title').textContent=t.title;$('lang').textContent=t.lang;$('funnyText').textContent=t.funny;
+  const lock=screen==='game'?'disabled':''; // settings are locked while a session is running
+  $('modes').innerHTML=['same','diff','mix'].map(m=>`<button data-m="${m}" aria-pressed="${m===mode}" ${lock}>${t[m]}</button>`).join('');
+  $('levels').innerHTML=[1,2].map(l=>`<button data-l="${l}" aria-pressed="${l===level}" ${lock}>${t['l'+l]}</button>`).join('');
+  $('opts').classList.toggle('playing',screen==='game'); // on a phone the locked settings are hidden to save room
+  for(const x of['start','game','end'])$(x).hidden=screen!==x;
+  if(screen==='start')$('start').innerHTML=`<p>${t.intro}<br>${t.rule}</p><ol>${ORDER.map(k=>`<li>${t.name[k]}</li>`).join('')}</ol>
+  <form id="startForm" autocomplete="off"><div class="name"><label for="student">${t.nameL}</label><input id="student" maxlength="60" dir="auto"></div>
+  <button class="go" id="go">${t.start}</button><p class="note warn" role="status">${needName?t.needName:''}</p></form>`;
+  if(screen==='start')$('student').value=student;
+  if(screen==='end')showEnd(t);
+  if(screen!=='game')return;
+  $('count').textContent=t.count(num,ROUND);$('points').textContent=t.points(points);
+  $('q').innerHTML=`${fr(p.a,p.b,'pink')} + ${fr(p.c,p.d,'blue')}`;
+  $('lead').textContent=p.b===p.d?t.sameLead:'';$('lead').hidden=p.b!==p.d;
+  $('form').className='steps'+(steps.length===2?' two':'');
+  $('form').innerHTML=steps.map((st,i)=>{
+    const title=level===1?`${st.ok?'✓':i+1+'.'} ${t.name[st.k]}`:st.ok?'✓':i+1;
+    return `<section class="step ${st.ok?'ok':i===cur?'now':''}" style="--o:${i*2}" aria-label="${t.step(i+1)}"><h3 dir="${dir}">${title}</h3><div class="row">${stepBody(st,i)}</div>${st.k==='final'&&level===1&&!st.ok?`<p class="remind" dir="${dir}">${t.remind}</p>`:''}</section>`;
+  }).join('')+`<div class="panel" dir="${dir}" style="--o:${Math.min(cur,steps.length-1)*2+1}" aria-live="polite">${panel()}</div>`;
+}
+function focusStep(pick){
+  if(cur>=steps.length)return $('next').focus({preventScroll:true});
+  const all=[...document.querySelectorAll('.step.now input')];
+  const x=(pick&&all.find(i=>!i.value))||all[steps[cur].k==='final'&&!pick?1:0];
+  x.focus();x.select();
+}
+function showEnd(t){
+  const r=points/total,seen=ORDER.filter(k=>stats[k][1]);
+  const weak=seen.reduce((a,k)=>stats[k][0]/stats[k][1]<stats[a][0]/stats[a][1]?k:a,seen[0]);
+  const up=level===1&&r>=LEVEL_UP,state=RECEIVER_URL?sendState:'setup';
+  const sent=state==='ok'||state==='maybe',bad=state==='fail'||state==='offline';
+  const open=sent||state==='setup'; // the next session opens only after this one was sent, so no results get lost
+  $('end').innerHTML=`<h2>${t.end(r)}</h2><p class="big" dir="ltr">${points} / ${total}</p><p>${t.done}</p>
+  <div class="table">${seen.map(k=>`<div><span>${t.name[k]}</span><span class="meter" aria-hidden="true"><i style="width:${100*stats[k][0]/stats[k][1]}%"></i></span><b dir="ltr">${stats[k][0]} / ${stats[k][1]}</b></div>`).join('')}</div>
+  ${r<1?`<p>${t.weak(t.name[weak])}</p>`:''}
+  <p>${t.nameL}: <b id="who" dir="auto"></b></p>
+  <div class="after">${open?`${up?`<button class="go" id="up">${t.up}</button>`:''}<button class="${up?'':'go'}" id="again">${t.again}</button><button id="change">${t.change}</button><button id="other">${t.other}</button>`:`<button class="go" id="send" ${state==='sending'?'disabled':''}>${bad?t.resend:t.send}</button>`}</div>
+  <p class="note ${sent?'good':bad||state==='setup'?'warn':''}" role="status">${t.s[state]}</p>`;
+  $('who').textContent=student.trim();
+}
+// ---------- Sending to the Google Sheet ----------
+function setSend(x,id){if(id!==roundId||screen!=='end')return;sendState=x;render()} // ignore a late reply once a new session has begun
+async function sendResults(){
+  if(!RECEIVER_URL||['sending','ok','maybe'].includes(sendState))return;
+  // The id stays the same on a resend, so the sheet can skip repeats.
+  const id=roundId,body=JSON.stringify({app:'fractions-steps',id,student:student.trim(),level,mode,items});
+  const post=o=>fetch(RECEIVER_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,...o});
+  setSend('sending',id);
+  try{const data=await(await post({})).json();setSend(data&&data.ok?'ok':'fail',id)}
+  catch(e){ // reply unreadable: send once more without needing a reply
+    try{await post({mode:'no-cors'});setSend('maybe',id)}catch(e2){setSend('offline',id)}
+  }
+}
+const bags={};
+function funnyLine(key){ // random, and every line is used once before any repeats
+  const k=lang+key;
+  if(!bags[k]||!bags[k].length)bags[k]=T[lang][key].slice().sort(()=>Math.random()-.5);
+  return bags[k].pop();
+}
+function clearFlash(){document.querySelectorAll('.flash').forEach(x=>x.remove())}
+function flash(ok){ // small pop-up that goes away by itself
+  clearFlash();
+  const x=document.createElement('div'),funny=$('funny').checked;
+  x.className='flash'+(ok?'':' no')+(funny?' long':'');x.setAttribute('aria-hidden','true');
+  x.innerHTML=`<span>${ok?'👍':'❌'}</span>${funny?funnyLine(ok?'funnyGood':'funnyBad'):T[lang][ok?'good':'no']}`;
+  document.body.append(x);setTimeout(()=>x.remove(),funny?2600:1200);
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();if(cur>=steps.length)return;
+  const st=steps[cur],v=st.vals,onlyWhole=st.k==='final'&&v[0]&&!v[1]&&!v[2];
+  if(!onlyWhole&&v.some((x,i)=>x===''&&!(st.k==='final'&&i===0))){fb={k:'blank',soft:true};render();return focusStep(true)}
+  const n=onlyWhole?[+v[0],0,1]:v.map(Number),r=CHECK[st.k](p,s,n);
+  if(r.ok){
+    if(st.k==='den')s=work(p,n[0]);
+    st.ok=true;fb=null;cur++;total++;stats[st.k][1]++;
+    if(!st.wrong){points++;stats[st.k][0]++}
+    if(cur>=steps.length){
+      // For the teacher: how many wrong tries in each step, and the first wrong answer.
+      items.push({...p,secs:Math.min(3599,Math.round((performance.now()-shownAt)/1000)),steps:steps.map(x=>({k:x.k,wrong:x.wrong,first:x.first}))});
+      sound('right');flash(true);praise++}else{clearFlash();sound('step')}
+  }else{
+    fb=r;
+    if(r.soft)sound('almost');else{st.wrong++;st.first=st.first||n;sound('wrong');flash(false)}
+  }
+  render();focusStep();
+};
+$('form').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'');steps[cur].vals[e.target.dataset.i]=e.target.value};
+$('form').onclick=e=>{
+  if(e.target.id!=='next')return;
+  clearFlash();
+  if(num<ROUND){newProblem();$('game').scrollIntoView({block:'start'})}else{screen='end';render();$('end').scrollIntoView({block:'start'})}
+};
+$('start').oninput=e=>{student=e.target.value};
+$('start').onsubmit=e=>{e.preventDefault();if(student.trim())return newRound();needName=true;render();$('student').focus()};
+$('end').onclick=e=>{
+  if(e.target.id==='up'){level=2;newRound()}
+  if(e.target.id==='again')newRound();
+  if(e.target.id==='change'){screen='start';render()}
+  if(e.target.id==='other'){student='';level=1;screen='start';render();$('student').focus()}
+  if(e.target.id==='send')sendResults();
+};
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(m&&screen!=='game'){mode=m;render();$('modes').querySelector(`[data-m=${m}]`).focus()}};
+$('levels').onclick=e=>{const l=+e.target.dataset.l;if(l&&screen!=='game'){level=l;render();$('levels').querySelector(`[data-l="${l}"]`).focus()}};
+$('lang').onclick=()=>{lang=lang==='en'?'he':'en';try{localStorage.setItem('fractionsLanguage',lang)}catch(e){}render()};
+render();
+</script>
+</body>
+</html>
